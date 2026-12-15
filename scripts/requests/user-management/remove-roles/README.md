@@ -38,7 +38,7 @@ USERS_TO_REMOVE = [
 Always test first with dry-run to see what will happen without making changes:
 
 ```bash
-cd /Users/tyler.cooper/code/api/remove-roles
+cd scripts/requests/user-management/remove-roles
 python3 remove-users-from-roles.py --dry-run
 ```
 
