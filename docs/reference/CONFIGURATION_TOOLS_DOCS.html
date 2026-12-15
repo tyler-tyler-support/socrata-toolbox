@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socrata API Toolkit - Documentation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fafafa;
+        }
+
+        /* Top Navigation */
+        .topnav {
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: #667eea;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 0;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            background: #f5f5f5;
+            border-right: 1px solid #e5e5e5;
+            padding: 24px 0;
+            overflow-y: auto;
+            max-height: calc(100vh - 64px);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        .nav-section {
+            margin-bottom: 8px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #999;
+            padding: 8px 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-section-item {
+            padding: 0;
+        }
+
+        .nav-section-link {
+            display: block;
+            padding: 8px 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            margin-bottom: 0;
+        }
+
+        .nav-section-link:hover {
+            background: #efefef;
+            color: #333;
+        }
+
+        .nav-section-link.active {
+            background: #e8ebf8;
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .content {
+            background: white;
+            padding: 60px 80px;
+            overflow-y: auto;
+            max-height: calc(100vh - 64px);
+        }
+
+        .content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        .content::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            color: #000;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 48px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .quick-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 10px 20px;
+            border: 1px solid #e5e5e5;
+            background: white;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .quick-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            color: #000;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 32px 24px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid #e5e5e5;
+        }
+
+        .card:hover {
+            background: #efefef;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        section {
+            display: none;
+        }
+
+        section#overview {
+            display: block;
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 48px;
+            margin-bottom: 24px;
+            color: #000;
+            border: none;
+            padding: 0;
+        }
+
+        h2:first-of-type {
+            margin-top: 0;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 24px;
+            margin-bottom: 16px;
+            color: #000;
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        @media (max-width: 1200px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .content {
+                padding: 40px 60px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .content {
+                padding: 40px 24px;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+            .topnav {
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cookie Manager Modal -->
+    <div id="cookieModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; padding: 20px;">
+        <div style="background: white; border-radius: 12px; max-width: 600px; margin: 50px auto; padding: 30px; max-height: 80vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 20px;">🔑 Cookie Manager</h2>
+                <button onclick="document.getElementById('cookieModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer;">✕</button>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Session Cookie</label>
+                <textarea id="cookieInput" style="width: 100%; height: 100px; padding: 10px; border: 1px solid #e5e5e5; border-radius: 6px; font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
+                <small style="color: #666; display: block; margin-top: 8px;">Copy from DevTools → Application → Cookies → _core_session_id value</small>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">CSRF Token</label>
+                <input type="text" id="csrfInput" style="width: 100%; padding: 10px; border: 1px solid #e5e5e5; border-radius: 6px; font-family: monospace; font-size: 12px; box-sizing: border-box;"/>
+                <small style="color: #666; display: block; margin-top: 8px;">Copy from DevTools → Application → Cookies → socrata-csrf-token value</small>
+            </div>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button onclick="saveCookie()" class="btn-primary" style="cursor: pointer; flex: 1;">💾 Save Cookie</button>
+                <button onclick="clearCookie()" style="flex: 1; padding: 8px 16px; border: 1px solid #e5e5e5; background: white; border-radius: 6px; cursor: pointer; font-weight: 500;">🗑️ Clear Cookie</button>
+            </div>
+            <div id="cookieStatus" style="padding: 12px; border-radius: 6px; background: #f0f7ff; border: 1px solid #667eea; color: #667eea; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <div class="topnav">
+        <div class="nav-left">
+            <span class="nav-link">Product</span>
+            <span class="nav-link">Enterprise</span>
+            <span class="nav-link">Resources ▼</span>
+        </div>
+        <div class="logo">SOCRATA API</div>
+        <div class="nav-right">
+            <span class="nav-link">Pricing</span>
+            <span class="nav-link">Request a demo</span>
+            <button onclick="document.getElementById('cookieModal').style.display='block'" style="background: none; border: none; font-size: 18px; cursor: pointer; padding: 8px;">🔐</button>
+            <button class="btn-primary" onclick="showScriptRunner()" style="cursor: pointer;">▶ Run Script</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="nav-section">
+                <div class="nav-section-title">Help Center</div>
+                <div class="nav-section-item">
+                    <a href="#overview" class="nav-section-link active">Get started</a>
+                </div>
+                <div class="nav-section-item">
+                    <a href="#authentication" class="nav-section-link">Authentication</a>
+                </div>
+                <div class="nav-section-item">
+                    <a href="#request-scripts" class="nav-section-link">Request Scripts</a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">🛠️ Requests</div>
+                <div class="nav-section-item">
+                    <a href="#config-endpoints" class="nav-section-link">Configuration API</a>
+                </div>
+                <div class="nav-section-item">
+                    <a href="#domain-endpoints" class="nav-section-link">Domain Management</a>
+                </div>
+                <div class="nav-section-item">
+                    <a href="#approvals-workflows" class="nav-section-link">Approval Workflows</a>
+                </div>
+                <div class="nav-section-item">
+                    <a href="#user-management" class="nav-section-link">User Management</a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">🚀 Workflows</div>
+                <div class="nav-section-item">
+                    <a href="#workflow-domain" class="nav-section-link">Domain Creation</a>
+                </div>
+                <div class="nav-section-item">
+                    <a href="#workflow-setup" class="nav-section-link">Domain Setup</a>
+                </div>
+                <div class="nav-section-item">
+                    <a href="#workflow-data" class="nav-section-link">Data Import</a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">📚 Reference</div>
+                <div class="nav-section-item">
+                    <a href="#troubleshooting" class="nav-section-link">Troubleshooting</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Hero Section -->
+            <div class="hero">
+                <h1>Hi, how can we help you?</h1>
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="Search for anything...">
+                </div>
+                <div class="quick-buttons">
+                    <button class="quick-btn">Getting Started</button>
+                    <button class="quick-btn">Authentication</button>
+                    <button class="quick-btn">Workflows</button>
+                    <button class="quick-btn">API Reference</button>
+                </div>
+            </div>
+
+            <!-- Popular Topics Section -->
+            <div>
+                <h2 class="section-title">Popular Topics</h2>
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <rect x="12" y="10" width="24" height="28" rx="2" fill="#667eea" opacity="0.2"/>
+                                <rect x="12" y="10" width="24" height="28" rx="2" stroke="#667eea" stroke-width="2"/>
+                                <line x1="16" y1="16" x2="32" y2="16" stroke="#667eea" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="16" y1="23" x2="32" y2="23" stroke="#667eea" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="16" y1="30" x2="26" y2="30" stroke="#667eea" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="card-title">Getting Started</div>
+                        <div class="card-description">New to Socrata? Start here with our quick-start guide and authentication setup.</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <circle cx="24" cy="24" r="12" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <path d="M24 20v8M20 24h8" stroke="#667eea" stroke-width="2" stroke-linecap="round"/>
+                                <circle cx="10" cy="12" r="3" fill="#667eea" opacity="0.4"/>
+                                <circle cx="38" cy="12" r="3" fill="#667eea" opacity="0.4"/>
+                                <circle cx="10" cy="36" r="3" fill="#667eea" opacity="0.4"/>
+                                <circle cx="38" cy="36" r="3" fill="#667eea" opacity="0.4"/>
+                            </svg>
+                        </div>
+                        <div class="card-title">Configuration API</div>
+                        <div class="card-description">Manage domain configurations, properties, and settings with our Configuration API.</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <circle cx="18" cy="16" r="5" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <path d="M12 28c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="#667eea" stroke-width="2"/>
+                                <circle cx="30" cy="16" r="5" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <path d="M24 28c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="#667eea" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="card-title">User Management</div>
+                        <div class="card-description">Manage users, roles, and access permissions across your Socrata domains.</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <rect x="10" y="12" width="28" height="24" rx="2" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <line x1="14" y1="18" x2="34" y2="18" stroke="#667eea" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="14" y1="24" x2="34" y2="24" stroke="#667eea" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="14" y1="30" x2="34" y2="30" stroke="#667eea" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="card-title">Data Management</div>
+                        <div class="card-description">Import, export, and manage datasets with comprehensive data tools.</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <path d="M14 16L24 20L34 16" stroke="#667eea" stroke-width="2" fill="#667eea" opacity="0.2"/>
+                                <path d="M14 24L24 28L34 24" stroke="#667eea" stroke-width="2" fill="#667eea" opacity="0.2"/>
+                                <path d="M14 32L24 36L34 32" stroke="#667eea" stroke-width="2"/>
+                                <path d="M14 16L24 20L34 16L24 12Z" stroke="#667eea" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="card-title">Story Management</div>
+                        <div class="card-description">Search, discover, and manage Socrata stories and content.</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <rect x="10" y="12" width="28" height="8" rx="1.5" fill="#667eea" stroke="#667eea" stroke-width="2"/>
+                                <rect x="10" y="24" width="28" height="8" rx="1.5" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <path d="M18 18v8M30 18v8" stroke="#667eea" stroke-width="1.5" opacity="0.4"/>
+                                <circle cx="24" cy="37" r="2" fill="#667eea"/>
+                            </svg>
+                        </div>
+                        <div class="card-title">Approval Workflows</div>
+                        <div class="card-description">Discover and update approval policies for domain assets and content.</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <rect x="12" y="14" width="8" height="8" rx="1" fill="#667eea" stroke="#667eea" stroke-width="2"/>
+                                <rect x="28" y="14" width="8" height="8" rx="1" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <rect x="12" y="26" width="8" height="8" rx="1" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <rect x="28" y="26" width="8" height="8" rx="1" fill="#667eea" opacity="0.2" stroke="#667eea" stroke-width="2"/>
+                                <line x1="20" y1="18" x2="28" y2="18" stroke="#667eea" stroke-width="1.5" opacity="0.4"/>
+                                <line x1="16" y1="26" x2="16" y2="34" stroke="#667eea" stroke-width="1.5" opacity="0.4"/>
+                            </svg>
+                        </div>
+                        <div class="card-title">Workflows</div>
+                        <div class="card-description">Step-by-step workflows for domain creation, setup, and operations.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden Sections -->
+            <section id="overview">
+                <h2>Overview</h2>
+                <p>This documentation covers Python scripts and API endpoints for managing Socrata configurations, domains, and approvals. All scripts use cookie-based authentication and support custom domains.</p>
+                <p><strong>Base Location:</strong> <code>/Users/tyler.cooper/code/api/</code></p>
+                <p><strong>Domains Tested:</strong></p>
+                <ul>
+                    <li><code>tyler-edp.demo.socrata.com</code></li>
+                    <li><code>orleansparishsdla-impl.data.socrata.com</code></li>
+                </ul>
+            </section>
+
+            <section id="authentication">
+                <h2>Authentication</h2>
+                <h3>Getting Cookies</h3>
+                <ol>
+                    <li>Log in to your Socrata domain in a browser</li>
+                    <li>Open DevTools (F12) → Application → Cookies</li>
+                    <li>Find <code>_core_session_id</code> and <code>socrata-csrf-token</code></li>
+                    <li>Copy the full Cookie header value</li>
+                </ol>
+            </section>
+
+            <section id="approvals-workflows">
+                <h2>Approval Workflows</h2>
+                <h3>Update Domain Approval Policies</h3>
+                <p>Use this workflow to discover and update approval policies for a Socrata domain.</p>
+
+                <h3>Prerequisites</h3>
+                <ul>
+                    <li>Authenticated account with <strong>Manage and configure settings for the Approval workflow</strong> right</li>
+                    <li>Use <code>X-App-Token</code> and <code>X-CSRF-Token</code> headers</li>
+                    <li>These are private API endpoints - confirm suitability before using in automation</li>
+                </ul>
+
+                <h3>Step 1: Discover the workflows</h3>
+                <p>GET all approval workflows for the domain:</p>
+                <pre>GET https://&lt;domain&gt;/api/approvals
+Accept: application/json</pre>
+
+                <p>Response is an array of workflows. Select by <code>targetAudience</code> (public or internal), then inspect <code>steps[].tasks[]</code>. Record task <code>id</code> and <code>presetState</code>.</p>
+
+                <h3>Step 2: Choose the policy</h3>
+                <table>
+                    <tr>
+                        <th>presetState</th>
+                        <th>Policy</th>
+                    </tr>
+                    <tr>
+                        <td><code>approved</code></td>
+                        <td>Automatically approve</td>
+                    </tr>
+                    <tr>
+                        <td><code>pending</code></td>
+                        <td>Require manual approval</td>
+                    </tr>
+                    <tr>
+                        <td><code>rejected</code></td>
+                        <td>Automatically reject</td>
+                    </tr>
+                </table>
+
+                <h3>Step 3: Update the selected task</h3>
+                <pre>PUT https://&lt;domain&gt;/api/approvals?method=updateTask&taskId=&lt;task-id&gt;
+Accept: application/json
+Content-Type: application/json
+
+{"presetState":"pending"}</pre>
+
+                <p>Successful response returns HTTP 200 with updated task object. Repeat for each audience and scope.</p>
+
+                <h3>Step 4: Verify</h3>
+                <p>Call <code>GET /api/approvals</code> again and confirm <code>presetState</code> matches intended policy.</p>
+
+                <h3>Asset Update Policy</h3>
+                <p>The workflow also contains <code>approvedResubmissionPolicy</code>, which controls whether updates to previously approved assets retain their state (<code>maintain_state</code>) or are resubmitted (<code>resubmit</code>).</p>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Cookie Management
+        function saveCookie() {
+            const session = document.getElementById('cookieInput').value.trim();
+            const csrf = document.getElementById('csrfInput').value.trim();
+
+            if (!session || !csrf) {
+                showStatus('❌ Both cookie and CSRF token are required', false);
+                return;
+            }
+
+            localStorage.setItem('socrata_session', session);
+            localStorage.setItem('socrata_csrf', csrf);
+            showStatus('✅ Cookie saved! You can now run scripts.', true);
+        }
+
+        function clearCookie() {
+            localStorage.removeItem('socrata_session');
+            localStorage.removeItem('socrata_csrf');
+            document.getElementById('cookieInput').value = '';
+            document.getElementById('csrfInput').value = '';
+            showStatus('✅ Cookie cleared', true);
+        }
+
+        function showStatus(msg, success) {
+            const status = document.getElementById('cookieStatus');
+            status.textContent = msg;
+            status.style.background = success ? '#d4edda' : '#f8d7da';
+            status.style.borderColor = success ? '#28a745' : '#dc3545';
+            status.style.color = success ? '#155724' : '#721c24';
+            status.style.display = 'block';
+        }
+
+        function loadCookie() {
+            const session = localStorage.getItem('socrata_session');
+            const csrf = localStorage.getItem('socrata_csrf');
+            if (session) document.getElementById('cookieInput').value = session;
+            if (csrf) document.getElementById('csrfInput').value = csrf;
+        }
+
+        function showScriptRunner() {
+            const cookie = localStorage.getItem('socrata_session');
+            if (!cookie) {
+                alert('⚠️ No cookie saved! Click 🔐 to add your session cookie first.');
+                return;
+            }
+
+            const commands = `
+📝 SCRIPT RUNNER - Parameterized Socrata API Operations
+
+Your cookie is saved. Run from terminal with these patterns:
+
+━━ GET OPERATIONS ━━
+# List all configurations
+python3 socrata-api-runner.py get-configs --domain tyler-edp.demo.socrata.com --format json
+
+# List users on domain
+python3 socrata-api-runner.py get-users --domain tyler-edp.demo.socrata.com --format table
+
+# Get all datasets
+python3 socrata-api-runner.py get-datasets --domain tyler-edp.demo.socrata.com --format table
+
+# Get approval workflows
+python3 socrata-api-runner.py get-approvals --domain tyler-edp.demo.socrata.com --format json
+
+━━ CREATE OPERATIONS ━━
+# Create new configuration
+python3 socrata-api-runner.py create-config \\
+  --domain tyler-edp.demo.socrata.com \\
+  --type okta \\
+  --name "Okta" \\
+  --format json
+
+# Create TID Gateway
+python3 socrata-api-runner.py create-config \\
+  --domain orleans.data.socrata.com \\
+  --type tid_gateway \\
+  --name "TID Gateway" \\
+  --default \\
+  --format json
+
+━━ UPDATE OPERATIONS ━━
+# Update configuration property
+python3 socrata-api-runner.py update-property \\
+  --domain tyler-edp.demo.socrata.com \\
+  --config-id 1234 \\
+  --name "suppress_robots" \\
+  --value "true" \\
+  --format json
+
+# Update approval policy
+python3 socrata-api-runner.py update-approval \\
+  --domain tyler-edp.demo.socrata.com \\
+  --task-id 183970 \\
+  --preset-state pending \\
+  --format json
+
+━━ SEARCH OPERATIONS ━━
+# Search stories
+python3 socrata-api-runner.py search-stories \\
+  --domain tyler-edp.demo.socrata.com \\
+  --query "budget" \\
+  --format table
+
+━━ OUTPUT FORMATS ━━
+--format json       Pretty-printed JSON (default for creates)
+--format table      Columnar table (default for lists)
+--format summary    Brief summary (count, keys, type)
+
+━━ AUTHENTICATION ━━
+Your cookie is in localStorage. Set environment before running:
+export SOCRATA_COOKIE="...your-saved-cookie..."
+
+Or pass directly:
+--cookie "...your-saved-cookie..." --csrf "...token..."
+
+━━ HELP ━━
+python3 socrata-api-runner.py --help
+
+For detailed parameter documentation, see SCRIPTS_INVENTORY.md
+            `;
+
+            alert(commands);
+        }
+
+        // Sidebar navigation
+        document.querySelectorAll('.nav-section-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-section-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                const section = this.getAttribute('href').substring(1);
+                document.querySelectorAll('section').forEach(s => s.style.display = 'none');
+                const targetSection = document.getElementById(section);
+                if (targetSection) {
+                    targetSection.style.display = 'block';
+                    document.querySelector('.content').scrollTop = 0;
+                }
+            });
+        });
+
+        // Quick buttons
+        document.querySelectorAll('.quick-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const text = this.textContent.toLowerCase();
+                const links = {
+                    'getting started': 'overview',
+                    'authentication': 'authentication',
+                    'workflows': 'workflow-domain',
+                    'api reference': 'config-endpoints'
+                };
+
+                for (const [key, value] of Object.entries(links)) {
+                    if (text.includes(key)) {
+                        const link = document.querySelector(`[href="#${value}"]`);
+                        if (link) link.click();
+                    }
+                }
+            });
+        });
+
+        // Load saved cookie on page load
+        document.addEventListener('DOMContentLoaded', loadCookie);
+    </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+================================================================================
+                    REMOVE USERS FROM ROLES - COMPLETE WORKFLOW
+================================================================================
+
+📍 LOCATION: /Users/tyler.cooper/code/api/remove-roles/
+
+✅ All files created and ready to use!
+
+================================================================================
+                          QUICK START (5 STEPS)
+================================================================================
+
+1️⃣  EDIT USER LIST
+    File: remove-users-from-roles.py (line ~20)
+    
+    Change:
+        USERS_TO_REMOVE = [
+            {"userid": "example-user-id-1", ...},
+        ]
+    
+    To your actual users:
+        USERS_TO_REMOVE = [
+            {"userid": "abc1-2def", "email": "john@maryland.gov", "note": "Left agency"},
+            {"userid": "xyz9-8hij", "email": "jane@maryland.gov", "note": "Contract ended"},
+        ]
+
+2️⃣  TEST WITH DRY RUN
+    cd /Users/tyler.cooper/code/api/remove-roles
+    python3 remove-users-from-roles.py --dry-run
+    
+    ⚠️  Review output carefully - NO changes are made!
+
+3️⃣  EXECUTE REMOVAL
+    python3 remove-users-from-roles.py --execute
+    
+    Type: CONFIRM (when prompted)
+
+4️⃣  REVIEW RESULTS
+    Check the summary output for:
+    - Successful removals
+    - Failed attempts
+    - Users not found
+
+5️⃣  VERIFY IN ADMIN
+    Log into https://opendata.maryland.gov
+    Go to Settings → Users
+    Confirm users were removed
+
+================================================================================
+                              HOW IT WORKS
+================================================================================
+
+For each user in USERS_TO_REMOVE list:
+
+    Step A: Fetch Role ID
+    ┌─────────────────────────────────────────────────────────────┐
+    │ GET /api/catalog/v1/users?ids={userid}                      │
+    │                                                              │
+    │ Auth: HTTP Basic (API_KEY, API_SECRET)                      │
+    │ Returns: User info including role_id                        │
+    └─────────────────────────────────────────────────────────────┘
+                            ↓
+    Step B: Remove User
+    ┌─────────────────────────────────────────────────────────────┐
+    │ DELETE /api/roles/{roleid}/users/{userid}                   │
+    │                                                              │
+    │ Auth: HTTP Basic (API_KEY, API_SECRET)                      │
+    │ Result: User removed from role                              │
+    └─────────────────────────────────────────────────────────────┘
+
+================================================================================
+                           AUTHENTICATION PATTERN
+================================================================================
+
+Same pattern as story-url-search.py:
+
+    requests.get(url, auth=(API_KEY, API_SECRET))
+    requests.delete(url, auth=(API_KEY, API_SECRET))
+
+Credentials stored in script:
+    DOMAIN = "opendata.maryland.gov"
+    API_KEY = "your_api_key"
+    API_SECRET = "your_api_secret"
+
+================================================================================
+                           FILES IN DIRECTORY
+================================================================================
+
+📄 remove-users-from-roles.py
+   → Main script - Run this to remove users
+   → Edit USERS_TO_REMOVE list inside (line ~20)
+
+📄 README.md
+   → Complete documentation
+   → API details, troubleshooting, examples
+
+📄 QUICKSTART.md
+   → 5-minute setup guide
+   → Minimal instructions to get started
+
+📄 user-list-template.py
+   → Example user list formats
+   → Copy-paste templates
+
+📄 .gitignore
+   → Prevents committing sensitive data
+
+📄 WORKFLOW-SUMMARY.txt (this file)
+   → Quick reference guide
+
+================================================================================
+                              IMPORTANT NOTES
+================================================================================
+
+⚠️  ALWAYS run --dry-run first
+    This shows what will happen without making changes
+
+⚠️  Requires confirmation
+    Must type "CONFIRM" to proceed (prevents accidents)
+
+⚠️  Irreversible action
+    Removed users must be manually re-added through admin interface
+
+⚠️  Requires admin credentials
+    API credentials must have permission to manage users/roles
+
+✅  Safe by default
+    Script won't make changes unless you use --execute
+
+✅  Error handling
+    Continues processing even if one user fails
+
+✅  Detailed logging
+    Shows exactly what's happening for each user
+
+================================================================================
+                              EXAMPLE RUN
+================================================================================
+
+$ python3 remove-users-from-roles.py --dry-run
+
+======================================================================
+REMOVE USERS FROM ROLES
+======================================================================
+Domain: opendata.maryland.gov
+Users to process: 2
+Mode: DRY RUN (no changes will be made)
+======================================================================
+
+Users to be removed:
+  - john.doe@maryland.gov (ID: abc1-2def)
+    Note: Left agency 2025-01
+  - jane.smith@maryland.gov (ID: xyz9-8hij)
+    Note: Contract ended
+
+[1/2] Processing user: john.doe@maryland.gov (abc1-2def)
+  → Fetching role ID...
+  → Found role ID: role-pub-123
+  → Removing user from role...
+  ✅ DRY RUN: Would DELETE https://opendata.maryland.gov/api/roles/role-pub-123/users/abc1-2def
+
+[2/2] Processing user: jane.smith@maryland.gov (xyz9-8hij)
+  → Fetching role ID...
+  → Found role ID: role-pub-456
+  → Removing user from role...
+  ✅ DRY RUN: Would DELETE https://opendata.maryland.gov/api/roles/role-pub-456/users/xyz9-8hij
+
+======================================================================
+SUMMARY
+======================================================================
+Total processed: 2
+Successful: 2
+Failed: 0
+Not found: 0
+
+⚠️  This was a DRY RUN - no actual changes were made
+Run with --execute to actually remove users
+======================================================================
+
+================================================================================
+                              NEED HELP?
+================================================================================
+
+📖 Read the docs:
+   - README.md (comprehensive)
+   - QUICKSTART.md (quick start)
+
+❓ Common issues:
+   - Can't find role ID → Check user ID is correct
+   - Permission denied → Verify API credentials have admin access
+   - User not found → Double-check user exists on this domain
+
+🔧 Test the script:
+   python3 remove-users-from-roles.py --help
+
+================================================================================
+                              REMEMBER
+================================================================================
+
+✅ Test with --dry-run first
+✅ Start with 1-2 users before bulk removal  
+✅ Document why (use 'note' field)
+✅ Verify in admin interface after removal
+✅ Keep API credentials secure
+
+================================================================================

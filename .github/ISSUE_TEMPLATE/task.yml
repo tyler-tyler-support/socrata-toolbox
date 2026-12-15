@@ -1,0 +1,40 @@
+name: Task / feature
+description: Planned work (feature, script migration, refactor, chore).
+labels: [task]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What outcome do we want, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] ...
+        - [ ] Tests written first and passing
+        - [ ] Docs updated if behavior changes
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / references
+      description: Source script in ../code/api, endpoint docs, related issues.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Portal UI
+        - Portal server
+        - Scripts (requests)
+        - Workflows
+        - Utilities / auth
+        - Docs
+        - Build / tooling
+    validations:
+      required: true
