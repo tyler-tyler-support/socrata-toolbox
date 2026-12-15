@@ -1,0 +1,17 @@
+name: Needs validation
+description: Appears to work but hasn't been verified against a real domain or edge cases.
+labels: [validation]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs validating?
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How to validate
+      description: Steps, test domain, expected result. No credentials.
+    validations:
+      required: true

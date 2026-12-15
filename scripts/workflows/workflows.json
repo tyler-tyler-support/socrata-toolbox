@@ -1,0 +1,51 @@
+[
+  {
+    "id": "remove-users-from-roles",
+    "name": "Remove users from roles",
+    "description": "Find users, remove them from their roles (dry-run first), then verify the roles and catalog.",
+    "steps": [
+      {"script": "requests/user-management/get-community-users/get-community-users.py", "label": "1. Look up users"},
+      {"script": "requests/user-management/remove-roles/remove-users-from-roles.py", "label": "2. Remove from roles"},
+      {"script": "requests/user-management/remove-roles/verify-roles-removed.py", "label": "3. Verify roles"},
+      {"script": "requests/user-management/remove-roles/verify-users-removed.py", "label": "4. Verify catalog"}
+    ]
+  },
+  {
+    "id": "publish-dataset",
+    "name": "Publish a dataset to open data",
+    "description": "Read the schema, then publish through a revision.",
+    "steps": [
+      {"script": "requests/data-management/publish-datasets/get_schema.py", "label": "1. Get schema"},
+      {"script": "requests/data-management/publish-datasets/publish_to_open_data.py", "label": "2. Publish"}
+    ]
+  },
+  {
+    "id": "dataset-metadata-refresh",
+    "name": "Create or refresh a dataset with metadata",
+    "description": "Customer pattern: create a dataset with custom metadata, then update data and metadata later.",
+    "steps": [
+      {"script": "requests/data-management/revision-and-metadata/customer/create_new_dataset_with_metadata.py", "label": "1. Create with metadata"},
+      {"script": "requests/data-management/revision-and-metadata/customer/update_dataset_metadata.py", "label": "2. Update data + metadata"}
+    ]
+  },
+  {
+    "id": "story-search",
+    "name": "Search stories for a string",
+    "description": "List story UIDs, then fetch each draft and search it.",
+    "steps": [
+      {"script": "requests/story-management/story-search/list-story-uids.py", "label": "1. List story UIDs"},
+      {"script": "requests/story-management/story-search/search-all-stories.py", "label": "2. Search all stories"},
+      {"script": "requests/story-management/story-search/story-url-search.py", "label": "(single story)"}
+    ]
+  },
+  {
+    "id": "list-and-export-datasets",
+    "name": "List and export datasets",
+    "description": "List datasets on a domain, then export them (paged for large ones).",
+    "steps": [
+      {"script": "requests/data-management/dataset-lister/dataset-lister.py", "label": "1. List datasets"},
+      {"script": "requests/data-management/dataset-exporter/dataset-exporter.py", "label": "2. Export"},
+      {"script": "requests/data-management/paged-csv-export/paged-export.py", "label": "(large datasets)"}
+    ]
+  }
+]
