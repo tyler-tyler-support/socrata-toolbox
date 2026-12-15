@@ -1,7 +1,7 @@
 # Socrata API Scripts Inventory
 
 **Updated:** December 9, 2026  
-**Base Repository:** `/Users/tyler.cooper/code/api/`
+**Base Repository:** `<repo-root>/`
 
 ---
 

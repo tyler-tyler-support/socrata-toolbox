@@ -124,7 +124,7 @@ Browsers encrypt cookies for security. The `browser_cookie3` library handles dec
 ### Files Overview
 
 ```
-/Users/tyler.cooper/code/api/remove-roles/
+scripts/requests/user-management/remove-roles/
 │
 ├── auth-script.py                    # Modular authentication class
 ├── example-using-auth.py             # Usage examples
