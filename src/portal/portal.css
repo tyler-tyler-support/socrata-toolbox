@@ -1,0 +1,29 @@
+/* Portal-only styles; the shared library styles live in src/popup/globals.css. */
+.output {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  overflow: auto;
+  max-height: 420px;
+  white-space: pre-wrap;
+  font-size: 12px;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.output-err { color: var(--destructive); }
+
+html, body { overflow-x: hidden; }
+body { width: 100%; }
+
+/* Script list rows: full width, left aligned */
+forge-button.script-item { display: flex; width: 100%; text-align: left; }
+forge-button.script-item::part(root) { justify-content: flex-start; }
+.script-item-label { overflow-wrap: anywhere; text-transform: none; letter-spacing: normal; }
+forge-button.script-item { height: auto; min-height: 32px; --forge-button-height: auto; }
+forge-button.script-item::part(root) { height: auto; min-height: 32px; padding-block: 4px; flex-wrap: wrap; }
+forge-button.tree-node { margin-block: 1px; }
+forge-button.script-item { min-width: 0; max-width: 100%; box-sizing: border-box; }
+forge-button.script-item::part(root) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.script-item-label { min-width: 0; flex: 0 1 auto; text-align: left; }
+forge-button.script-item, forge-button.script-item::part(root) { white-space: normal; }
+.script-item-label { white-space: normal; overflow-wrap: anywhere; }

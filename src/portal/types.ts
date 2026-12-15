@@ -1,0 +1,38 @@
+export interface ScriptSummary {
+  id: string;
+  name: string;
+  area: string;
+  category: string;
+  subcategory: string;
+  workflows: string[];
+  summary: string;
+  language: string;
+  destructive: boolean;
+}
+
+export interface ScriptDetail extends ScriptSummary {
+  doc: string;
+}
+
+export interface RunResult {
+  exit_code: number | null;
+  stdout: string;
+  stderr: string;
+  timed_out: boolean;
+}
+
+export const SESSION_KEYS = ['SOCRATA_COOKIE', 'SOCRATA_CSRF', 'API_KEY', 'API_SECRET'] as const;
+export type SessionKey = (typeof SESSION_KEYS)[number];
+export type SessionState = Record<SessionKey, boolean>;
+
+export interface DocEntry {
+  name: string;
+}
+
+export interface Workflow {
+  id: string;
+  name: string;
+  description: string;
+  categories: string[];
+  steps: { id: string; label: string }[];
+}

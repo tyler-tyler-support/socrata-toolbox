@@ -1,0 +1,55 @@
+import pytest
+
+from portal.app import create_app
+
+
+@pytest.fixture
+def scripts_dir(tmp_path):
+    root = tmp_path / "scripts"
+    d = root / "requests" / "user-management" / "remove-roles"
+    d.mkdir(parents=True)
+    (d / "remove-users.py").write_text(
+        '"""Remove users from roles.\n\nDestructive."""\n'
+        "import argparse, os, sys\n"
+        "p = argparse.ArgumentParser()\n"
+        "p.add_argument('--dry-run', action='store_true')\n"
+        "p.add_argument('--execute', action='store_true')\n"
+        "a = p.parse_args()\n"
+        "print('dry' if a.dry_run else 'exec' if a.execute else 'none')\n"
+        "print('cookie=' + os.environ.get('SOCRATA_COOKIE', ''))\n"
+    )
+    g = root / "requests" / "configurations"
+    g.mkdir(parents=True)
+    (g / "get-configs.py").write_text(
+        '"""Get configs."""\nimport sys\nprint("args:", sys.argv[1:])\n'
+    )
+    (g / "slow.py").write_text("import time\ntime.sleep(5)\n")
+    (root / "utilities" / "shared").mkdir(parents=True)
+    (root / "utilities" / "shared" / "_private.py").write_text("")
+    return root
+
+
+@pytest.fixture
+def docs_dir(tmp_path):
+    d = tmp_path / "docs"
+    d.mkdir()
+    (d / "guide.md").write_text("# Guide")
+    (d / "page.html").write_text("<h1>hi</h1>")
+    (d / "secret.txt").write_text("nope")
+    return d
+
+
+@pytest.fixture
+def dist_dir(tmp_path):
+    d = tmp_path / "dist"
+    d.mkdir()
+    (d / "index.html").write_text("<title>Socrata Toolbox</title>")
+    (d / "app.js").write_text("console.log(1)")
+    return d
+
+
+@pytest.fixture
+def client(scripts_dir, docs_dir, dist_dir):
+    app = create_app(scripts_dir=scripts_dir, docs_dir=docs_dir, run_timeout=1, dist_dir=dist_dir)
+    app.config["TESTING"] = True
+    return app.test_client()
