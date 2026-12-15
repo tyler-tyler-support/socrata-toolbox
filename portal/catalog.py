@@ -1,6 +1,7 @@
 """Discover runnable scripts under scripts/ and describe them for the portal."""
 import ast
 import json
+import re
 from pathlib import Path
 
 from .taxonomy import CATEGORY_ORDER, categorize
@@ -65,8 +66,55 @@ def build_catalog(scripts_dir: Path) -> list[dict]:
     return items
 
 
+ENDPOINTS_REL = "requests/troubleshooting/endpoints.json"
+RUNNER_REL = "requests/troubleshooting/api-troubleshooter.py"
+ENDPOINT_PREFIX = "endpoint:"
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def _endpoints(scripts_dir: Path) -> list[dict]:
+    path = Path(scripts_dir) / ENDPOINTS_REL
+    return json.loads(path.read_text()) if path.is_file() else []
+
+
+def endpoint_by_id(scripts_dir: Path, script_id: str) -> dict | None:
+    for e in _endpoints(scripts_dir):
+        if ENDPOINT_PREFIX + _slug(e["name"]) == script_id:
+            return e
+    return None
+
+
+def _endpoint_items(scripts_dir: Path) -> list[dict]:
+    return [
+        {
+            "id": ENDPOINT_PREFIX + _slug(e["name"]),
+            "category": e["category"],
+            "subcategory": "API endpoints",
+            "name": e["name"],
+            "area": "requests/troubleshooting",
+            "summary": e.get("description", ""),
+            "language": "endpoint",
+            "destructive": e["method"] != "GET",
+        }
+        for e in _endpoints(scripts_dir)
+    ]
+
+
+def _endpoint_doc(e: dict) -> str:
+    params = sorted({p for p in re.findall(r"\{(\w+)\}", e["url"]) if p != "domain"})
+    hints = " ".join(f"--param {p}=<value>" for p in params)
+    return (
+        f"{e['method']} {e['url']}\n\n{e.get('description', '')}\n\n"
+        f"Args: --domain <domain> {hints}".rstrip()
+        + ("\nNon-GET: dry run unless confirmed." if e["method"] != "GET" else "")
+    )
+
+
 def _scan(scripts_dir: Path) -> list[dict]:
-    items = []
+    items = _endpoint_items(scripts_dir)
     for path in sorted(scripts_dir.rglob("*.py")):
         rel = path.relative_to(scripts_dir)
         if SKIP_DIRS & set(rel.parts) or path.name.startswith("_"):
@@ -91,6 +139,7 @@ def _scan(scripts_dir: Path) -> list[dict]:
 def script_detail(scripts_dir: Path, script_id: str) -> dict | None:
     for item in build_catalog(scripts_dir):
         if item["id"] == script_id:
-            path = Path(scripts_dir) / script_id
-            return {**item, "doc": _docstring(path)}
+            ep = endpoint_by_id(scripts_dir, script_id)
+            doc = _endpoint_doc(ep) if ep else _docstring(Path(scripts_dir) / script_id)
+            return {**item, "doc": doc}
     return None

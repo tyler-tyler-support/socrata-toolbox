@@ -4,7 +4,7 @@ from pathlib import Path
 from flask import Flask, abort, jsonify, request, send_from_directory
 
 from .browser_auth import BROWSERS, BrowserAuthError, extract_auth, parse_cookie_header, read_browser_cookies, valid_domain
-from .catalog import build_catalog, build_workflows, script_detail
+from .catalog import RUNNER_REL, build_catalog, build_workflows, endpoint_by_id, script_detail
 from .runner import run_script
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,7 +57,14 @@ def create_app(scripts_dir=None, docs_dir=None, run_timeout=300, dist_dir=None):
             return jsonify(error="args must be a list of strings"), 400
         if detail["destructive"] and "--dry-run" not in args and body.get("confirm") is not True:
             return jsonify(error="destructive script: pass --dry-run or confirm=true"), 400
-        result = run_script(scripts_dir / detail["id"], args, dict(creds), run_timeout)
+        script_path = scripts_dir / detail["id"]
+        endpoint = endpoint_by_id(scripts_dir, detail["id"])
+        if endpoint:
+            script_path = scripts_dir / RUNNER_REL
+            args = ["--endpoint", endpoint["name"], *args]
+            if detail["destructive"] and "--dry-run" not in args:
+                args.append("--execute")
+        result = run_script(script_path, args, dict(creds), run_timeout)
         return jsonify(result)
 
     @app.get("/api/session")

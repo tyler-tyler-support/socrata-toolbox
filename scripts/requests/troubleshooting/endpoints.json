@@ -1,0 +1,314 @@
+[
+  {
+    "name": "Catalog API",
+    "method": "GET",
+    "description": "Query the catalog for datasets on this domain",
+    "url": "https://{domain}/api/catalog/v1?domains={domain}",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Find OBE 4x4",
+    "method": "GET",
+    "description": "Find the original 4x4 before asset was migrated",
+    "url": "https://{domain}/api/migrations/{4x4}?return_all_phases=true",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Activity Log API",
+    "method": "GET",
+    "description": "View activity log for a specific dataset. Can filter by date and order",
+    "url": "https://{domain}/api/activity_log.json?$where=dataset_uid='{4x4}'&$order=created_at ASC",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Revision History",
+    "method": "GET",
+    "description": "Get sequence of revisions with 'failed_at' and 'failure' details",
+    "url": "https://{domain}/api/publishing/v1/revision/{4x4}",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Find Columns on Dataset",
+    "method": "GET",
+    "description": "List all columns and their metadata for a dataset",
+    "url": "https://{domain}/api/views/{4x4}/groups",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Find Transforms on Dataset",
+    "method": "GET",
+    "description": "View transformations applied to a dataset",
+    "url": "https://{domain}/api/publishing/v1/revision/{4x4}/config",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Get Broken SOQL Query",
+    "method": "GET",
+    "description": "Find the original query from a broken SOQL query",
+    "url": "https://{domain}/api/views/{4x4}?method=getBrokenQuery",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Check View Replication Status",
+    "method": "GET",
+    "description": "Check replication status for federated datasets",
+    "url": "https://{domain}/views/{4x4}/replication.json",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Parent Dataset of Spatial Lens",
+    "method": "GET",
+    "description": "Find the parent dataset of a spatial lens",
+    "url": "https://{domain}/api/curated_regions?enabledOnly=false",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Dataset Archive Status",
+    "method": "GET",
+    "description": "Get archival status and version information",
+    "url": "https://{domain}/api/archival?id={4x4}",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Dataset Archive Version Status",
+    "method": "GET",
+    "description": "Check status of a specific archived version",
+    "url": "https://{domain}/api/archival?method=status&id={4x4}&version={version}",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Delete Computed Column",
+    "method": "POST",
+    "description": "Remove a computed column from a dataset",
+    "url": "https://{domain}/api/views/{4x4}?uid={4x4}&columnId={columnId}&method=deleteComputedRegionColumn",
+    "category": "Datasets",
+    "internal": true
+  },
+  {
+    "name": "Get Upload Request Info",
+    "method": "GET",
+    "description": "Find upload request information and transform IDs",
+    "url": "https://{domain}/api/publishing/v1/revision/{4x4}/{revision_seq}",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Schema Only Working Copy",
+    "method": "GET",
+    "description": "Create a schema-only working copy without data",
+    "url": "https://{domain}/api/views/{4x4}/publication.json?method=copySchema",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Check Publication Status",
+    "method": "GET",
+    "description": "Check the status of ongoing publication operations",
+    "url": "https://{domain}/api/views/{4x4}?method=operationStatuses",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Download Draft Source File",
+    "method": "GET",
+    "description": "Download the source file from a draft",
+    "url": "https://{domain}/api/publishing/v1/revision/{4x4}/{revision_seq}/source/download",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Create Dataset Draft",
+    "method": "POST",
+    "description": "Create a working copy/draft of a dataset",
+    "url": "https://{domain}/api/views/{4x4}/publication?method=copy",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Publish Working Copy",
+    "method": "POST",
+    "description": "Publish a working copy to production",
+    "url": "https://{domain}/api/views/{working_copy_id}/publication.json",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Create SOQL Derived View",
+    "method": "POST",
+    "description": "Create a new filtered view using SOQL",
+    "url": "https://{domain}/api/views",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Remove PDF Attachment",
+    "method": "PUT",
+    "description": "Remove .pdf attachments from dataset metadata. Find 'metadata.attachments' in /api/views/, remove PDFs, then PUT full response",
+    "url": "https://{domain}/api/views/{4x4}",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Create Single Rollup",
+    "method": "PUT",
+    "description": "Create or update a rollup on a dataset",
+    "url": "https://{domain}/api/views/{4x4}/rollup/{rollup_name}",
+    "category": "Publishing",
+    "internal": true
+  },
+  {
+    "name": "Find Users",
+    "method": "GET",
+    "description": "Search for users by screen_names, emails, or ids",
+    "url": "https://opendata.socrata.com/api/catalog/v1/users?{search_type}={search_term}",
+    "category": "Users & Roles",
+    "internal": true
+  },
+  {
+    "name": "User Details & Rights",
+    "method": "GET",
+    "description": "Get detailed user information and permissions",
+    "url": "https://{domain}/api/users/{user_4x4}.json",
+    "category": "Users & Roles",
+    "internal": true
+  },
+  {
+    "name": "Transfer Ownership",
+    "method": "PUT",
+    "description": "Transfer ownership of an asset to another user",
+    "url": "https://{domain}/api/views/{4x4}.json?method=transferOwnership&userId={user_4x4}",
+    "category": "Users & Roles",
+    "internal": true
+  },
+  {
+    "name": "View Roles on Domain",
+    "method": "GET",
+    "description": "List all standard and custom roles on a domain",
+    "url": "https://{domain}/api/roles",
+    "category": "Users & Roles",
+    "internal": true
+  },
+  {
+    "name": "Remove User Role",
+    "method": "DELETE",
+    "description": "Remove a role from a user",
+    "url": "https://{domain}/api/roles/{role_id}/users/{user_id}",
+    "category": "Users & Roles",
+    "internal": true
+  },
+  {
+    "name": "Soft Delete Users",
+    "method": "PUT",
+    "description": "Soft delete a user (can be restored)",
+    "url": "https://{domain}/api/users.json?method=softDelete&uid={user_4x4}",
+    "category": "Users & Roles",
+    "internal": true
+  },
+  {
+    "name": "All Domain Configurations",
+    "method": "GET",
+    "description": "Get all domain configuration settings with 'updated at' timestamps. Also shows internal panel settings in API form",
+    "url": "https://{domain}/api/configurations",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Site Analytics Datasets",
+    "method": "GET",
+    "description": "Get all site analytics datasets in a domain",
+    "url": "https://{domain}/api/instrumentation_resource",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Delete Asset",
+    "method": "DELETE",
+    "description": "Permanently delete an asset",
+    "url": "https://{domain}/api/views/{4x4}",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Migrate Assets to Another Domain",
+    "method": "POST",
+    "description": "Migrate one or more assets to a different domain",
+    "url": "https://{domain}/api/migrate_domain",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "DataSync Job Logs",
+    "method": "GET",
+    "description": "View logs for a DataSync job",
+    "url": "https://{domain}/datasync/id/{4x4}/log",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "All Schedules on Domain",
+    "method": "GET",
+    "description": "List all scheduled jobs on the domain",
+    "url": "https://{domain}/api/publishing/v1/schedule",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Check Schedule Details",
+    "method": "GET",
+    "description": "Get schedule details including owner",
+    "url": "https://{domain}/api/publishing/v1/schedule/{4x4}",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Transfer Schedule Ownership",
+    "method": "PATCH",
+    "description": "Transfer ownership of a schedule to another user",
+    "url": "https://{domain}/api/publishing/v1/schedule/{4x4}/chown/{user_4x4}",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Increase Schedule Quota",
+    "method": "PUT",
+    "description": "Increase schedule quota limits for datasets",
+    "url": "https://{domain}/api/publishing/v1/internal/update_quotas",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Enable Dataset Archiving",
+    "method": "POST",
+    "description": "Enroll a dataset in archiving",
+    "url": "https://{domain}/api/archival?method=enroll&id={4x4}",
+    "category": "Admin",
+    "internal": true
+  },
+  {
+    "name": "Search API",
+    "method": "GET",
+    "description": "Search datasets on this domain",
+    "url": "https://{domain}/api/catalog/v1?q={query}&domains={domain}",
+    "category": "Other",
+    "internal": false
+  },
+  {
+    "name": "Health Check",
+    "method": "GET",
+    "description": "Check if the domain is responding",
+    "url": "https://{domain}/api/health",
+    "category": "Other",
+    "internal": false
+  }
+]
