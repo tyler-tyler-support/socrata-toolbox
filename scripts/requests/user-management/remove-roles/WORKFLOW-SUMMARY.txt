@@ -2,7 +2,7 @@
                     REMOVE USERS FROM ROLES - COMPLETE WORKFLOW
 ================================================================================
 
-📍 LOCATION: /Users/tyler.cooper/code/api/remove-roles/
+📍 LOCATION: scripts/requests/user-management/remove-roles/
 
 ✅ All files created and ready to use!
 
@@ -25,7 +25,7 @@
         ]
 
 2️⃣  TEST WITH DRY RUN
-    cd /Users/tyler.cooper/code/api/remove-roles
+    cd scripts/requests/user-management/remove-roles
     python3 remove-users-from-roles.py --dry-run
     
     ⚠️  Review output carefully - NO changes are made!

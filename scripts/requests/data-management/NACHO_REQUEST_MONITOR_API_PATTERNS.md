@@ -1,6 +1,6 @@
 # Nacho Request Monitor - API Patterns & Analysis
 
-**Reference Project:** `/Users/tyler.cooper/Documents/GitHub/nacho-request-refactor`  
+**Reference Project:** `../nacho-request-refactor`  
 **Purpose:** Chrome extension for monitoring failed HTTP requests on Socrata-powered data portals  
 **Status:** MVP Complete - 60 passing tests, 80%+ coverage
 
@@ -427,7 +427,7 @@ python3 socrata-api-runner.py get-cases --domain informatics.data.socrata.com
 
 ## See Also
 
-- Nacho Request Monitor project: `/Users/tyler.cooper/Documents/GitHub/nacho-request-refactor`
+- Nacho Request Monitor project: `../nacho-request-refactor`
 - Socrata API documentation: https://dev.socrata.com/
 - Chrome Web Request API: https://developer.chrome.com/docs/extensions/reference/webRequest/
 - Chrome Storage API: https://developer.chrome.com/docs/extensions/reference/storage/
