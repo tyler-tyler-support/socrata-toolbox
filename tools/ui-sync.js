@@ -15,12 +15,6 @@ const DIRS = ['src/popup/components/ui'];
 const FILES = [
   'src/popup/forge.ts',
   'src/popup/globals.css',
-  'src/popup/utils/themeColors.ts',
-  'src/popup/utils/themeColors.test.ts',
-  'src/popup/utils/baseThemes.ts',
-  'src/popup/utils/baseThemes.test.ts',
-  'src/popup/utils/themeContrast.test.ts',
-  'src/popup/__tests__/forge-theme.test.ts',
   'src/shared/utils/cn.ts',
   'src/lib/utils.ts',
   'postcss.config.js',
