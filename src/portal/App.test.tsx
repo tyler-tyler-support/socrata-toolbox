@@ -138,11 +138,11 @@ describe('portal App', () => {
     expect(await screen.findByText(/No _frontend_session cookie/)).toBeInTheDocument();
   });
 
-  it('shows the docstring when a script is selected and prefills --dry-run for destructive scripts', async () => {
+  it('shows the docstring when a script is selected and defaults risky scripts to Preview', async () => {
     setup();
     await userEvent.click(await screen.findByText('remove-users.py'));
     expect(await screen.findByText('DOC for requests/roles/remove-users.py')).toBeInTheDocument();
-    expect(screen.getByLabelText('Arguments')).toHaveValue('--dry-run ');
+    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('runs a safe script and shows output', async () => {
@@ -160,8 +160,8 @@ describe('portal App', () => {
     setup();
     await userEvent.click(await screen.findByText('remove-users.py'));
     const args = await screen.findByLabelText('Arguments');
-    await userEvent.clear(args);
     await userEvent.type(args, '--execute');
+    await userEvent.click(screen.getByRole('tab', { name: 'Execute' }));
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));
     expect(mocked.runScript).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -197,11 +197,9 @@ describe('portal App', () => {
     setup();
     await userEvent.click(await screen.findByText('remove_x.py'));
     expect(await screen.findByText(/needs a terminal/)).toBeInTheDocument();
-    const args = screen.getByLabelText('Arguments');
-    await userEvent.clear(args);
-    expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
-    await userEvent.type(args, '--dry-run');
     expect(screen.getByRole('button', { name: 'Run' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('tab', { name: 'Execute' }));
+    expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
   });
 
   it('explains scripts configured in source instead of by arguments', async () => {
@@ -229,6 +227,58 @@ describe('portal App', () => {
     expect(await screen.findByText('DOC requests/a/new.py')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /^Helpers/ }));
     expect(await screen.findByText('Auth helper')).toBeInTheDocument();
+  });
+
+  const endpoint = (id: string, extra = {}) =>
+    script(id, { language: 'endpoint', name: 'Delete Asset', title: 'Delete Asset', category: 'Admin', subcategory: 'API endpoints', params: ['4x4'], flags: [], ...extra });
+
+  it('builds an endpoint form from its params, prefilled from the shared context', async () => {
+    only(endpoint('endpoint:read-thing'));
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'data.example.gov');
+    await userEvent.type(screen.getByLabelText('Context 4x4'), 'abcd-1234');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    expect(screen.getByLabelText('4x4')).toHaveValue('abcd-1234');
+    expect(screen.queryByLabelText('Arguments')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() =>
+      expect(mocked.runScript).toHaveBeenCalledWith('endpoint:read-thing', ['--domain', 'data.example.gov', '--param', '4x4=abcd-1234'], false),
+    );
+  });
+
+  it('disables an endpoint run until domain and params are filled', async () => {
+    only(endpoint('endpoint:read-thing'));
+    setup();
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
+    expect(screen.getByText(/Set the domain/)).toBeInTheDocument();
+  });
+
+  it('previews a write endpoint by default and confirms before executing for real', async () => {
+    only(endpoint('endpoint:del', { risk: 'destructive', destructive: true }));
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.type(screen.getByLabelText('Context 4x4'), 'abcd-1234');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() => expect(mocked.runScript).toHaveBeenLastCalledWith('endpoint:del', ['--domain', 'd.gov', '--param', '4x4=abcd-1234', '--dry-run'], false));
+    await userEvent.click(screen.getByRole('tab', { name: 'Execute' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Run anyway' }));
+    await waitFor(() => expect(mocked.runScript).toHaveBeenLastCalledWith('endpoint:del', ['--domain', 'd.gov', '--param', '4x4=abcd-1234'], true));
+  });
+
+  it('fills --domain from the context for scripts that accept it', async () => {
+    only(script('requests/p/get_x.py', { flags: ['--domain'] }));
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.click(await screen.findByText('get_x.py'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() => expect(mocked.runScript).toHaveBeenCalledWith('requests/p/get_x.py', ['--domain', 'd.gov'], false));
   });
 
   it('shows a run error', async () => {

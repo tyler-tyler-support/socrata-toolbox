@@ -8,7 +8,13 @@ interface RunState {
   error?: string;
 }
 
+export interface ContextState {
+  domain: string;
+  fourByFour: string;
+}
+
 interface PortalState {
+  context: ContextState;
   items: ScriptSummary[];
   workflows: Workflow[];
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -20,6 +26,7 @@ interface PortalState {
 }
 
 const initialState: PortalState = {
+  context: { domain: '', fourByFour: '' },
   items: [],
   workflows: [],
   status: 'idle',
@@ -48,6 +55,9 @@ const slice = createSlice({
     setFilter(state, action: PayloadAction<string>) {
       state.filter = action.payload;
     },
+    setContext(state, action: PayloadAction<Partial<ContextState>>) {
+      state.context = { ...state.context, ...action.payload };
+    },
   },
   extraReducers: (b) => {
     b.addCase(fetchScripts.pending, (s) => {
@@ -70,6 +80,7 @@ const slice = createSlice({
       })
       .addCase(selectScript.fulfilled, (s, a) => {
         s.detail = a.payload;
+        s.run = { status: 'idle' };
       })
       .addCase(runSelected.pending, (s) => {
         s.run = { status: 'running' };
@@ -83,7 +94,7 @@ const slice = createSlice({
   },
 });
 
-export const { setFilter } = slice.actions;
+export const { setFilter, setContext } = slice.actions;
 export default slice.reducer;
 
 type Root = { portal: PortalState };
