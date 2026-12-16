@@ -24,6 +24,15 @@ def scripts_dir(tmp_path):
         '"""Get configs."""\nimport sys\nprint("args:", sys.argv[1:])\n'
     )
     (g / "slow.py").write_text("import time\ntime.sleep(5)\n")
+    t = root / "requests" / "troubleshooting"
+    t.mkdir(parents=True)
+    (t / "endpoints.json").write_text(
+        '[{"name": "Health Check", "method": "GET", "description": "Ping.", "url": "https://{domain}/api/health", "category": "Other", "internal": true},'
+        ' {"name": "Delete Asset", "method": "DELETE", "description": "Remove asset.", "url": "https://{domain}/api/views/{4x4}", "category": "Admin", "internal": true}]'
+    )
+    (t / "api-troubleshooter.py").write_text(
+        '"""Stub troubleshooter."""\nimport sys\nprint("ts:", sys.argv[1:])\n'
+    )
     (root / "utilities" / "shared").mkdir(parents=True)
     (root / "utilities" / "shared" / "_private.py").write_text("")
     return root

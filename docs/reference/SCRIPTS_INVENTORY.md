@@ -926,3 +926,16 @@ API_KEY='...' API_SECRET='...' python3 search-all-stories.py --query "term"
 **Last Updated:** December 9, 2026  
 **Maintained By:** Tyler Cooper  
 **Documentation:** See `CONFIGURATION_TOOLS_DOCS.html` for comprehensive guide
+
+## API Troubleshooting Endpoints
+
+Ported from nacho's API Troubleshooting tab. Data: `scripts/requests/troubleshooting/endpoints.json` (39 endpoints). Runner: `scripts/requests/troubleshooting/api-troubleshooter.py`.
+
+Portal categories follow nacho: **Datasets, Publishing, Users & Roles, Admin, Other** (`portal/taxonomy.py`). Endpoints appear in the portal as `endpoint:<slug>` entries under each category's "API endpoints" subcategory.
+
+```bash
+python3 scripts/requests/troubleshooting/api-troubleshooter.py --list
+python3 scripts/requests/troubleshooting/api-troubleshooter.py --endpoint "Revision History" --domain <domain> --param 4x4=abcd-1234
+```
+
+GET runs immediately. POST/PUT/PATCH/DELETE are a dry run unless `--execute` (portal: confirm dialog).

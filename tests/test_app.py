@@ -195,3 +195,21 @@ def test_parse_cookie_header():
 
     got = parse_cookie_header("a=1; b=x=y; ; c=")
     assert [(c.name, c.value) for c in got] == [("a", "1"), ("b", "x=y"), ("c", "")]
+
+
+def test_run_endpoint_invokes_troubleshooter(client):
+    j = client.post("/api/run", json={"id": "endpoint:health-check", "args": ["--domain", "d"]}).get_json()
+    assert "ts: ['--endpoint', 'Health Check', '--domain', 'd']" in j["stdout"]
+
+
+def test_destructive_endpoint_needs_dry_run_or_confirm_and_adds_execute(client):
+    body = {"id": "endpoint:delete-asset", "args": ["--domain", "d"]}
+    assert client.post("/api/run", json=body).status_code == 400
+    j = client.post("/api/run", json={**body, "args": ["--domain", "d", "--dry-run"]}).get_json()
+    assert "--execute" not in j["stdout"]
+    j = client.post("/api/run", json={**body, "confirm": True}).get_json()
+    assert "--execute" in j["stdout"]
+
+
+def test_unknown_endpoint_404(client):
+    assert client.post("/api/run", json={"id": "endpoint:nope", "args": []}).status_code == 404
