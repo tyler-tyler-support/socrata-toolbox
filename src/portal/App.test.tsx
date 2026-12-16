@@ -316,6 +316,29 @@ describe('portal App', () => {
     expect(await screen.findByText('Preview', { selector: 'forge-badge' })).toBeInTheDocument();
   });
 
+  it('lists troubleshoot workflows in their own section and steps through them', async () => {
+    mocked.listWorkflows.mockResolvedValue([
+      { id: 't1', kind: 'troubleshoot', name: 'Not updating', description: 'Walk it.', categories: ['Cat A'], steps: [
+        { id: 'requests/configs/get-configs.py', label: '1. First' },
+        { id: 'requests/roles/remove-users.py', label: '2. Second' },
+      ] },
+    ]);
+    setup();
+    await userEvent.click(await screen.findByText(/Not updating/));
+    expect(screen.getByRole('button', { name: /^Troubleshoot/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Workflows/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /1\. First/ }));
+    expect(await screen.findByText(/Not updating: step 1 of 2/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText(/step 2 of 2/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    // picking a script from the category tree leaves the workflow
+    const tree = screen.getAllByText('get-configs.py');
+    await userEvent.click(tree[tree.length - 1]);
+    await waitFor(() => expect(screen.queryByText(/step \d of 2/)).not.toBeInTheDocument());
+  });
+
   it('shows a run error', async () => {
     mocked.runScript.mockRejectedValue(new Error('boom'));
     setup();

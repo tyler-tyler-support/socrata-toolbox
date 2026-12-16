@@ -42,6 +42,7 @@ export interface DocEntry {
 
 export interface Workflow {
   id: string;
+  kind?: 'workflow' | 'troubleshoot';
   name: string;
   description: string;
   categories: string[];

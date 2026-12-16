@@ -14,6 +14,7 @@ export interface ContextState {
 }
 
 interface PortalState {
+  activeStep: { workflowId: string; index: number } | null;
   context: ContextState;
   items: ScriptSummary[];
   workflows: Workflow[];
@@ -26,6 +27,7 @@ interface PortalState {
 }
 
 const initialState: PortalState = {
+  activeStep: null,
   context: { domain: '', fourByFour: '' },
   items: [],
   workflows: [],
@@ -54,6 +56,9 @@ const slice = createSlice({
   reducers: {
     setFilter(state, action: PayloadAction<string>) {
       state.filter = action.payload;
+    },
+    setActiveStep(state, action: PayloadAction<PortalState['activeStep']>) {
+      state.activeStep = action.payload;
     },
     setContext(state, action: PayloadAction<Partial<ContextState>>) {
       state.context = { ...state.context, ...action.payload };
@@ -94,7 +99,7 @@ const slice = createSlice({
   },
 });
 
-export const { setFilter, setContext } = slice.actions;
+export const { setFilter, setContext, setActiveStep } = slice.actions;
 export default slice.reducer;
 
 type Root = { portal: PortalState };
