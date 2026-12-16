@@ -13,6 +13,9 @@ export interface ScriptSummary {
   no_confirm_flag: boolean;
   interactive: boolean;
   has_cli: boolean;
+  title?: string;
+  status?: 'active' | 'legacy' | 'helper';
+  replaced_by?: string;
 }
 
 export interface ScriptDetail extends ScriptSummary {

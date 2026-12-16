@@ -33,11 +33,14 @@ export function ScriptList() {
   const byId = useAppSelector((s) => s.portal.items);
   const [toggled, setToggled] = useState<Set<string>>(new Set());
 
-  const tree = useMemo(() => groupByCategory(items), [items]);
+  const active = useMemo(() => items.filter((i) => (i.status ?? 'active') === 'active'), [items]);
+  const legacy = useMemo(() => items.filter((i) => i.status === 'legacy'), [items]);
+  const helpers = useMemo(() => items.filter((i) => i.status === 'helper'), [items]);
+  const tree = useMemo(() => groupByCategory(active), [active]);
   const nameOf = useMemo(() => new Map(byId.map((i) => [i.id, i])), [byId]);
 
   // Everything starts open except individual workflows.
-  const closedByDefault = (key: string) => key.startsWith('wf:');
+  const closedByDefault = (key: string) => key.startsWith('wf:') || key.startsWith('arch:');
   const isOpen = (key: string) => filter !== '' || toggled.has(key) === closedByDefault(key);
   const toggle = (key: string) =>
     setToggled((prev) => {
@@ -67,7 +70,7 @@ export function ScriptList() {
               <p className="text-xs text-muted-foreground px-1 pb-1">{w.description}</p>
               {w.steps.map((st) => {
                 const s = nameOf.get(st.id);
-                return scriptButton(st.id, s?.name ?? st.id, st.label, s?.risk);
+                return scriptButton(st.id, s?.title ?? s?.name ?? st.id, st.label, s?.risk);
               })}
             </TreeNode>
           ))}
@@ -79,12 +82,22 @@ export function ScriptList() {
           <TreeNode key={category} open={isOpen(`cat:${category}`)} onToggle={() => toggle(`cat:${category}`)} header={<Heading level={1} count={count}>{category}</Heading>}>
             {[...subs.entries()].map(([sub, scripts]) => (
               <TreeNode key={sub} open={isOpen(`sub:${category}/${sub}`)} onToggle={() => toggle(`sub:${category}/${sub}`)} header={<Heading level={2} count={scripts.length}>{sub || 'General'}</Heading>}>
-                {scripts.map((s) => scriptButton(s.id, s.name, undefined, s.risk))}
+                {scripts.map((s) => scriptButton(s.id, s.title ?? s.name, undefined, s.risk))}
               </TreeNode>
             ))}
           </TreeNode>
         );
       })}
+      {[
+        { key: 'arch:helpers', label: 'Helpers & examples', list: helpers },
+        { key: 'arch:legacy', label: 'Legacy', list: legacy },
+      ].map(({ key, label, list }) =>
+        list.length > 0 ? (
+          <TreeNode key={key} open={isOpen(key)} onToggle={() => toggle(key)} header={<Heading level={1} count={list.length}>{label}</Heading>}>
+            {list.map((s) => scriptButton(s.id, s.title ?? s.name, undefined, s.risk))}
+          </TreeNode>
+        ) : null,
+      )}
     </div>
   );
 }

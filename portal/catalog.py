@@ -75,13 +75,31 @@ def _rank(category: str) -> int:
     return CATEGORY_ORDER.index(category) if category in CATEGORY_ORDER else len(CATEGORY_ORDER)
 
 
-def build_catalog(scripts_dir: Path) -> list[dict]:
+def _meta(scripts_dir: Path) -> dict:
+    path = Path(scripts_dir) / "catalog-meta.json"
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def _humanize(name: str) -> str:
+    text = re.sub(r"[-_]+", " ", name.removesuffix(".py")).strip()
+    return text[:1].upper() + text[1:]
+
+
+def build_catalog(scripts_dir: Path, include_hidden: bool = False) -> list[dict]:
     scripts_dir = Path(scripts_dir)
     membership: dict[str, list[str]] = {}
     for wf in _manifest(scripts_dir):
         for st in wf.get("steps", []):
             membership.setdefault(st["script"], []).append(wf["id"])
+    meta = _meta(scripts_dir)
     items = _scan(scripts_dir)
+    for item in items:
+        m = meta.get(item["id"], {})
+        item["title"] = m.get("title") or item.get("title") or _humanize(item["name"])
+        item["status"] = m.get("status", "active")
+        item["replaced_by"] = m.get("replaced_by", "")
+    if not include_hidden:
+        items = [i for i in items if i["status"] != "hidden"]
     items.sort(key=lambda i: (_rank(i["category"]), i["subcategory"], i["id"]))
     for item in items:
         item["workflows"] = membership.get(item["id"], [])
@@ -116,6 +134,7 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
             "category": e["category"],
             "subcategory": "API endpoints",
             "name": e["name"],
+            "title": e["name"],
             "area": "requests/troubleshooting",
             "summary": e.get("description", ""),
             "language": "endpoint",
@@ -168,7 +187,7 @@ def _scan(scripts_dir: Path) -> list[dict]:
 
 
 def script_detail(scripts_dir: Path, script_id: str) -> dict | None:
-    for item in build_catalog(scripts_dir):
+    for item in build_catalog(scripts_dir, include_hidden=True):
         if item["id"] == script_id:
             ep = endpoint_by_id(scripts_dir, script_id)
             doc = _endpoint_doc(ep) if ep else _docstring(Path(scripts_dir) / script_id)

@@ -211,6 +211,26 @@ describe('portal App', () => {
     expect(await screen.findByText(/no command-line arguments/i)).toBeInTheDocument();
   });
 
+  it('puts legacy and helper scripts in collapsed sections with titles, pointing legacy at its replacement', async () => {
+    mocked.listScripts.mockResolvedValue([
+      script('requests/a/new.py', { title: 'Shiny new' }),
+      script('requests/a/old-cookie-auth.py', { status: 'legacy', replaced_by: 'requests/a/new.py', title: 'Old twin' }),
+      script('requests/a/helper.py', { status: 'helper', title: 'Auth helper' }),
+    ]);
+    mocked.getScript.mockImplementation(async (id) => ({ ...script(id, id.includes('old') ? { status: 'legacy', replaced_by: 'requests/a/new.py' } : {}), doc: `DOC ${id}` }));
+    setup();
+    expect(await screen.findByText('Shiny new')).toBeInTheDocument();
+    expect(screen.queryByText('Old twin')).not.toBeInTheDocument();
+    expect(screen.queryByText('Auth helper')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Legacy/ }));
+    await userEvent.click(await screen.findByText('Old twin'));
+    expect(await screen.findByText(/Superseded by/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Open replacement' }));
+    expect(await screen.findByText('DOC requests/a/new.py')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Helpers/ }));
+    expect(await screen.findByText('Auth helper')).toBeInTheDocument();
+  });
+
   it('shows a run error', async () => {
     mocked.runScript.mockRejectedValue(new Error('boom'));
     setup();
