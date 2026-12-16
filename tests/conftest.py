@@ -27,12 +27,22 @@ def scripts_dir(tmp_path):
     t = root / "requests" / "troubleshooting"
     t.mkdir(parents=True)
     (t / "endpoints.json").write_text(
-        '[{"name": "Health Check", "method": "GET", "description": "Ping.", "url": "https://{domain}/api/health", "category": "Other", "internal": true},'
-        ' {"name": "Delete Asset", "method": "DELETE", "description": "Remove asset.", "url": "https://{domain}/api/views/{4x4}", "category": "Admin", "internal": true}]'
+        '[{"name": "Health Check", "method": "GET", "description": "Ping.", "url": "https://{domain}/api/health", "category": "Other", "internal": true, "risk": "read"},'
+        ' {"name": "Delete Asset", "method": "DELETE", "description": "Remove asset.", "url": "https://{domain}/api/views/{4x4}", "category": "Admin", "internal": true, "risk": "destructive"}, {"name": "Create Draft", "method": "POST", "description": "Make draft.", "url": "https://{domain}/api/views/{4x4}/publication", "category": "Publishing", "internal": true, "risk": "write"}]'
     )
     (t / "api-troubleshooter.py").write_text(
         '"""Stub troubleshooter."""\nimport sys\nprint("ts:", sys.argv[1:])\n'
     )
+    m = root / "requests" / "data-management" / "publish-datasets"
+    m.mkdir(parents=True)
+    (m / "publish_it.py").write_text('"""Publish."""\nimport argparse\nprint("published")\n')
+    (m / "interactive_remove.py").write_text('"""Asks."""\nanswer = input("CONFIRM? ")\n')
+    (m / "confirmable_remove.py").write_text(
+        '"""Asks unless told."""\nimport argparse, sys\n'
+        'p = argparse.ArgumentParser(); p.add_argument("--no-confirm", action="store_true"); p.add_argument("--dry-run", action="store_true")\n'
+        'a = p.parse_args()\nprint("noconfirm" if a.no_confirm else "would-prompt")\n'
+    )
+    (m / "baked.py").write_text('"""Baked config."""\nDOMAIN = "x"\nprint(DOMAIN)\n')
     (root / "utilities" / "shared").mkdir(parents=True)
     (root / "utilities" / "shared" / "_private.py").write_text("")
     return root

@@ -46,13 +46,14 @@ export function ScriptList() {
       return next;
     });
 
-  const scriptButton = (id: string, name: string, label?: string, destructive?: boolean) => (
+  const scriptButton = (id: string, name: string, label?: string, risk?: ScriptSummary['risk']) => (
     <Button key={id} size="sm" className="script-item" variant={id === selectedId ? 'secondary' : 'ghost'} onClick={() => dispatch(selectScript(id))}>
       <span className="script-item-label">
         {label && <span className="block text-[11px] text-muted-foreground">{label}</span>}
         {name}
       </span>
-      {destructive && <Badge variant="destructive" className="ml-2">destructive</Badge>}
+      {risk === 'destructive' && <Badge variant="destructive" className="ml-2">destructive</Badge>}
+      {risk === 'write' && <Badge variant="secondary" className="ml-2">writes</Badge>}
     </Button>
   );
 
@@ -66,7 +67,7 @@ export function ScriptList() {
               <p className="text-xs text-muted-foreground px-1 pb-1">{w.description}</p>
               {w.steps.map((st) => {
                 const s = nameOf.get(st.id);
-                return scriptButton(st.id, s?.name ?? st.id, st.label, s?.destructive);
+                return scriptButton(st.id, s?.name ?? st.id, st.label, s?.risk);
               })}
             </TreeNode>
           ))}
@@ -78,7 +79,7 @@ export function ScriptList() {
           <TreeNode key={category} open={isOpen(`cat:${category}`)} onToggle={() => toggle(`cat:${category}`)} header={<Heading level={1} count={count}>{category}</Heading>}>
             {[...subs.entries()].map(([sub, scripts]) => (
               <TreeNode key={sub} open={isOpen(`sub:${category}/${sub}`)} onToggle={() => toggle(`sub:${category}/${sub}`)} header={<Heading level={2} count={scripts.length}>{sub || 'General'}</Heading>}>
-                {scripts.map((s) => scriptButton(s.id, s.name, undefined, s.destructive))}
+                {scripts.map((s) => scriptButton(s.id, s.name, undefined, s.risk))}
               </TreeNode>
             ))}
           </TreeNode>
