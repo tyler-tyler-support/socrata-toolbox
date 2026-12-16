@@ -39,14 +39,14 @@ def test_items_carry_category_and_subcategory(scripts_dir):
     s = items["requests/user-management/remove-roles/remove-users.py"]
     assert (s["category"], s["subcategory"]) == ("Users & Roles", "Role removal")
     c = items["requests/configurations/get-configs.py"]
-    assert c["category"] == "Domain & Configuration"
+    assert c["category"] == "Admin"
 
 
 def test_unknown_area_falls_back_to_other(scripts_dir):
     from portal.taxonomy import categorize
 
     assert categorize("brand/new/thing.py") == ("Other", "")
-    assert categorize("socrata-api-runner.py") == ("Utilities", "API runner")
+    assert categorize("socrata-api-runner.py") == ("Other", "API runner")
 
 
 def test_workflows_resolve_steps_and_tag_scripts(scripts_dir):
@@ -77,7 +77,7 @@ def test_workflows_resolve_steps_and_tag_scripts(scripts_dir):
         "requests/user-management/remove-roles/remove-users.py",
     ]
     assert wfs[0]["steps"][0]["label"] == "Look up"
-    assert wfs[0]["categories"] == ["Domain & Configuration", "Users & Roles"]
+    assert wfs[0]["categories"] == ["Admin", "Users & Roles"]
     items = {i["id"]: i for i in build_catalog(scripts_dir)}
     assert items["requests/configurations/get-configs.py"]["workflows"] == ["role-cleanup"]
     assert items["requests/configurations/slow.py"]["workflows"] == []
@@ -87,3 +87,20 @@ def test_no_manifest_means_no_workflows(scripts_dir):
     from portal.catalog import build_workflows
 
     assert build_workflows(scripts_dir) == []
+
+
+def test_endpoints_listed_under_nacho_categories(scripts_dir):
+    items = {i["id"]: i for i in build_catalog(scripts_dir)}
+    h = items["endpoint:health-check"]
+    assert (h["category"], h["subcategory"], h["language"]) == ("Other", "API endpoints", "endpoint")
+    assert h["summary"] == "Ping." and not h["destructive"]
+    d = items["endpoint:delete-asset"]
+    assert d["category"] == "Admin" and d["destructive"]
+
+
+def test_endpoint_detail_documents_request(scripts_dir):
+    from portal.catalog import script_detail
+
+    doc = script_detail(scripts_dir, "endpoint:delete-asset")["doc"]
+    assert "DELETE https://{domain}/api/views/{4x4}" in doc
+    assert "--param 4x4=" in doc
