@@ -8,7 +8,17 @@ interface RunState {
   error?: string;
 }
 
+export interface ContextState {
+  domain: string;
+  fourByFour: string;
+}
+
+export type RiskFilter = 'all' | 'read' | 'write' | 'destructive';
+
 interface PortalState {
+  riskFilter: RiskFilter;
+  activeStep: { workflowId: string; index: number } | null;
+  context: ContextState;
   items: ScriptSummary[];
   workflows: Workflow[];
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -20,6 +30,9 @@ interface PortalState {
 }
 
 const initialState: PortalState = {
+  riskFilter: 'all',
+  activeStep: null,
+  context: { domain: '', fourByFour: '' },
   items: [],
   workflows: [],
   status: 'idle',
@@ -48,6 +61,15 @@ const slice = createSlice({
     setFilter(state, action: PayloadAction<string>) {
       state.filter = action.payload;
     },
+    setActiveStep(state, action: PayloadAction<PortalState['activeStep']>) {
+      state.activeStep = action.payload;
+    },
+    setRiskFilter(state, action: PayloadAction<RiskFilter>) {
+      state.riskFilter = action.payload;
+    },
+    setContext(state, action: PayloadAction<Partial<ContextState>>) {
+      state.context = { ...state.context, ...action.payload };
+    },
   },
   extraReducers: (b) => {
     b.addCase(fetchScripts.pending, (s) => {
@@ -70,6 +92,7 @@ const slice = createSlice({
       })
       .addCase(selectScript.fulfilled, (s, a) => {
         s.detail = a.payload;
+        s.run = { status: 'idle' };
       })
       .addCase(runSelected.pending, (s) => {
         s.run = { status: 'running' };
@@ -83,15 +106,19 @@ const slice = createSlice({
   },
 });
 
-export const { setFilter } = slice.actions;
+export const { setFilter, setContext, setActiveStep, setRiskFilter } = slice.actions;
 export default slice.reducer;
 
 type Root = { portal: PortalState };
 export const selectFilteredScripts = createSelector(
-  [(state: Root) => state.portal.items, (state: Root) => state.portal.filter],
-  (items, filter) => {
+  [(state: Root) => state.portal.items, (state: Root) => state.portal.filter, (state: Root) => state.portal.riskFilter],
+  (items, filter, risk) => {
     const q = filter.toLowerCase();
-    return items.filter((i) => `${i.id} ${i.summary}`.toLowerCase().includes(q));
+    return items.filter(
+      (i) =>
+        (risk === 'all' || i.risk === risk) &&
+        [i.id, i.title, i.summary, i.category, i.subcategory, i.method, i.url].join(' ').toLowerCase().includes(q),
+    );
   },
 );
 

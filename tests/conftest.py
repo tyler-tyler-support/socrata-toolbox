@@ -23,6 +23,7 @@ def scripts_dir(tmp_path):
     (g / "get-configs.py").write_text(
         '"""Get configs."""\nimport sys\nprint("args:", sys.argv[1:])\n'
     )
+    (g / "README.md").write_text("# Config scripts\nUse get-configs first.")
     (g / "slow.py").write_text("import time\ntime.sleep(5)\n")
     t = root / "requests" / "troubleshooting"
     t.mkdir(parents=True)
@@ -43,6 +44,11 @@ def scripts_dir(tmp_path):
         'a = p.parse_args()\nprint("noconfirm" if a.no_confirm else "would-prompt")\n'
     )
     (m / "baked.py").write_text('"""Baked config."""\nDOMAIN = "x"\nprint(DOMAIN)\n')
+    (root / "catalog-meta.json").write_text(
+        '{"_docs": {"guide.md": ["Admin/"]}, "requests/configurations/slow.py": {"title": "Slow thing", "status": "legacy", "replaced_by": "requests/configurations/get-configs.py"},'
+        ' "requests/data-management/publish-datasets/baked.py": {"status": "helper"},'
+        ' "requests/troubleshooting/api-troubleshooter.py": {"status": "hidden"}}'
+    )
     (root / "utilities" / "shared").mkdir(parents=True)
     (root / "utilities" / "shared" / "_private.py").write_text("")
     return root

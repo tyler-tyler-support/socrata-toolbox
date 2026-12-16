@@ -13,10 +13,20 @@ export interface ScriptSummary {
   no_confirm_flag: boolean;
   interactive: boolean;
   has_cli: boolean;
+  method?: string;
+  url?: string;
+  docs?: string[];
+  params?: string[];
+  auth?: string[];
+  flags?: string[];
+  title?: string;
+  status?: 'active' | 'legacy' | 'helper';
+  replaced_by?: string;
 }
 
 export interface ScriptDetail extends ScriptSummary {
   doc: string;
+  readme?: string;
 }
 
 export interface RunResult {
@@ -36,6 +46,7 @@ export interface DocEntry {
 
 export interface Workflow {
   id: string;
+  kind?: 'workflow' | 'troubleshoot';
   name: string;
   description: string;
   categories: string[];

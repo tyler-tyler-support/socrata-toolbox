@@ -6,7 +6,8 @@
     "url": "https://{domain}/api/catalog/v1?domains={domain}",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Search & catalog"
   },
   {
     "name": "Find OBE 4x4",
@@ -15,7 +16,8 @@
     "url": "https://{domain}/api/migrations/{4x4}?return_all_phases=true",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Migration"
   },
   {
     "name": "Activity Log API",
@@ -24,7 +26,8 @@
     "url": "https://{domain}/api/activity_log.json?$where=dataset_uid='{4x4}'&$order=created_at ASC",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Inspect"
   },
   {
     "name": "Revision History",
@@ -33,7 +36,8 @@
     "url": "https://{domain}/api/publishing/v1/revision/{4x4}",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Inspect"
   },
   {
     "name": "Find Columns on Dataset",
@@ -42,7 +46,8 @@
     "url": "https://{domain}/api/views/{4x4}/groups",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Inspect"
   },
   {
     "name": "Find Transforms on Dataset",
@@ -51,7 +56,8 @@
     "url": "https://{domain}/api/publishing/v1/revision/{4x4}/config",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Inspect"
   },
   {
     "name": "Get Broken SOQL Query",
@@ -60,7 +66,8 @@
     "url": "https://{domain}/api/views/{4x4}?method=getBrokenQuery",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Inspect"
   },
   {
     "name": "Check View Replication Status",
@@ -69,7 +76,8 @@
     "url": "https://{domain}/views/{4x4}/replication.json",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Inspect"
   },
   {
     "name": "Parent Dataset of Spatial Lens",
@@ -78,7 +86,8 @@
     "url": "https://{domain}/api/curated_regions?enabledOnly=false",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Inspect"
   },
   {
     "name": "Dataset Archive Status",
@@ -87,7 +96,8 @@
     "url": "https://{domain}/api/archival?id={4x4}",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Archive"
   },
   {
     "name": "Dataset Archive Version Status",
@@ -96,7 +106,8 @@
     "url": "https://{domain}/api/archival?method=status&id={4x4}&version={version}",
     "category": "Datasets",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Archive"
   },
   {
     "name": "Delete Computed Column",
@@ -105,7 +116,8 @@
     "url": "https://{domain}/api/views/{4x4}?uid={4x4}&columnId={columnId}&method=deleteComputedRegionColumn",
     "category": "Datasets",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Inspect"
   },
   {
     "name": "Get Upload Request Info",
@@ -114,7 +126,8 @@
     "url": "https://{domain}/api/publishing/v1/revision/{4x4}/{revision_seq}",
     "category": "Publishing",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Revisions & working copies"
   },
   {
     "name": "Schema Only Working Copy",
@@ -123,7 +136,8 @@
     "url": "https://{domain}/api/views/{4x4}/publication.json?method=copySchema",
     "category": "Publishing",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Revisions & working copies"
   },
   {
     "name": "Check Publication Status",
@@ -132,7 +146,8 @@
     "url": "https://{domain}/api/views/{4x4}?method=operationStatuses",
     "category": "Publishing",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Revisions & working copies"
   },
   {
     "name": "Download Draft Source File",
@@ -141,7 +156,8 @@
     "url": "https://{domain}/api/publishing/v1/revision/{4x4}/{revision_seq}/source/download",
     "category": "Publishing",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Revisions & working copies"
   },
   {
     "name": "Create Dataset Draft",
@@ -150,7 +166,8 @@
     "url": "https://{domain}/api/views/{4x4}/publication?method=copy",
     "category": "Publishing",
     "internal": true,
-    "risk": "write"
+    "risk": "write",
+    "subcategory": "Revisions & working copies"
   },
   {
     "name": "Publish Working Copy",
@@ -159,7 +176,8 @@
     "url": "https://{domain}/api/views/{working_copy_id}/publication.json",
     "category": "Publishing",
     "internal": true,
-    "risk": "write"
+    "risk": "write",
+    "subcategory": "Revisions & working copies"
   },
   {
     "name": "Create SOQL Derived View",
@@ -168,7 +186,8 @@
     "url": "https://{domain}/api/views",
     "category": "Publishing",
     "internal": true,
-    "risk": "write"
+    "risk": "write",
+    "subcategory": "Derived views & rollups"
   },
   {
     "name": "Remove PDF Attachment",
@@ -177,7 +196,8 @@
     "url": "https://{domain}/api/views/{4x4}",
     "category": "Publishing",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Metadata"
   },
   {
     "name": "Create Single Rollup",
@@ -186,7 +206,8 @@
     "url": "https://{domain}/api/views/{4x4}/rollup/{rollup_name}",
     "category": "Publishing",
     "internal": true,
-    "risk": "write"
+    "risk": "write",
+    "subcategory": "Derived views & rollups"
   },
   {
     "name": "Find Users",
@@ -195,7 +216,8 @@
     "url": "https://opendata.socrata.com/api/catalog/v1/users?{search_type}={search_term}",
     "category": "Users & Roles",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Lookup"
   },
   {
     "name": "User Details & Rights",
@@ -204,7 +226,8 @@
     "url": "https://{domain}/api/users/{user_4x4}.json",
     "category": "Users & Roles",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Lookup"
   },
   {
     "name": "Transfer Ownership",
@@ -213,7 +236,8 @@
     "url": "https://{domain}/api/views/{4x4}.json?method=transferOwnership&userId={user_4x4}",
     "category": "Users & Roles",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Ownership & removal"
   },
   {
     "name": "View Roles on Domain",
@@ -222,7 +246,8 @@
     "url": "https://{domain}/api/roles",
     "category": "Users & Roles",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Roles & access"
   },
   {
     "name": "Remove User Role",
@@ -231,7 +256,8 @@
     "url": "https://{domain}/api/roles/{role_id}/users/{user_id}",
     "category": "Users & Roles",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Roles & access"
   },
   {
     "name": "Soft Delete Users",
@@ -240,7 +266,8 @@
     "url": "https://{domain}/api/users.json?method=softDelete&uid={user_4x4}",
     "category": "Users & Roles",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Ownership & removal"
   },
   {
     "name": "All Domain Configurations",
@@ -249,7 +276,8 @@
     "url": "https://{domain}/api/configurations",
     "category": "Admin",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Configuration"
   },
   {
     "name": "Site Analytics Datasets",
@@ -258,7 +286,8 @@
     "url": "https://{domain}/api/instrumentation_resource",
     "category": "Admin",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Analytics"
   },
   {
     "name": "Delete Asset",
@@ -267,7 +296,8 @@
     "url": "https://{domain}/api/views/{4x4}",
     "category": "Admin",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Assets"
   },
   {
     "name": "Migrate Assets to Another Domain",
@@ -276,61 +306,68 @@
     "url": "https://{domain}/api/migrate_domain",
     "category": "Admin",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Assets"
   },
   {
     "name": "DataSync Job Logs",
     "method": "GET",
     "description": "View logs for a DataSync job",
     "url": "https://{domain}/datasync/id/{4x4}/log",
-    "category": "Admin",
+    "category": "Publishing",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Schedules & DataSync"
   },
   {
     "name": "All Schedules on Domain",
     "method": "GET",
     "description": "List all scheduled jobs on the domain",
     "url": "https://{domain}/api/publishing/v1/schedule",
-    "category": "Admin",
+    "category": "Publishing",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Schedules & DataSync"
   },
   {
     "name": "Check Schedule Details",
     "method": "GET",
     "description": "Get schedule details including owner",
     "url": "https://{domain}/api/publishing/v1/schedule/{4x4}",
-    "category": "Admin",
+    "category": "Publishing",
     "internal": true,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Schedules & DataSync"
   },
   {
     "name": "Transfer Schedule Ownership",
     "method": "PATCH",
     "description": "Transfer ownership of a schedule to another user",
     "url": "https://{domain}/api/publishing/v1/schedule/{4x4}/chown/{user_4x4}",
-    "category": "Admin",
+    "category": "Publishing",
     "internal": true,
-    "risk": "destructive"
+    "risk": "destructive",
+    "subcategory": "Schedules & DataSync"
   },
   {
     "name": "Increase Schedule Quota",
     "method": "PUT",
     "description": "Increase schedule quota limits for datasets",
     "url": "https://{domain}/api/publishing/v1/internal/update_quotas",
-    "category": "Admin",
+    "category": "Publishing",
     "internal": true,
-    "risk": "write"
+    "risk": "write",
+    "subcategory": "Schedules & DataSync"
   },
   {
     "name": "Enable Dataset Archiving",
     "method": "POST",
     "description": "Enroll a dataset in archiving",
     "url": "https://{domain}/api/archival?method=enroll&id={4x4}",
-    "category": "Admin",
+    "category": "Datasets",
     "internal": true,
-    "risk": "write"
+    "risk": "write",
+    "subcategory": "Archive"
   },
   {
     "name": "Search API",
@@ -339,7 +376,8 @@
     "url": "https://{domain}/api/catalog/v1?q={query}&domains={domain}",
     "category": "Other",
     "internal": false,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Search & health"
   },
   {
     "name": "Health Check",
@@ -348,6 +386,7 @@
     "url": "https://{domain}/api/health",
     "category": "Other",
     "internal": false,
-    "risk": "read"
+    "risk": "read",
+    "subcategory": "Search & health"
   }
 ]

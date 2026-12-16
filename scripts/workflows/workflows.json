@@ -4,10 +4,22 @@
     "name": "Remove users from roles",
     "description": "Find users, remove them from their roles (dry-run first), then verify the roles and catalog.",
     "steps": [
-      {"script": "requests/user-management/get-community-users/get-community-users.py", "label": "1. Look up users"},
-      {"script": "requests/user-management/remove-roles/remove-users-from-roles.py", "label": "2. Remove from roles"},
-      {"script": "requests/user-management/remove-roles/verify-roles-removed.py", "label": "3. Verify roles"},
-      {"script": "requests/user-management/remove-roles/verify-users-removed.py", "label": "4. Verify catalog"}
+      {
+        "script": "requests/user-management/get-community-users/get-community-users.py",
+        "label": "1. Look up users"
+      },
+      {
+        "script": "requests/user-management/remove-roles/remove-users-from-roles.py",
+        "label": "2. Remove from roles"
+      },
+      {
+        "script": "requests/user-management/remove-roles/verify-roles-removed.py",
+        "label": "3. Verify roles"
+      },
+      {
+        "script": "requests/user-management/remove-roles/verify-users-removed.py",
+        "label": "4. Verify catalog"
+      }
     ]
   },
   {
@@ -15,8 +27,14 @@
     "name": "Publish a dataset to open data",
     "description": "Read the schema, then publish through a revision.",
     "steps": [
-      {"script": "requests/data-management/publish-datasets/get_schema.py", "label": "1. Get schema"},
-      {"script": "requests/data-management/publish-datasets/publish_to_open_data.py", "label": "2. Publish"}
+      {
+        "script": "requests/data-management/publish-datasets/get_schema.py",
+        "label": "1. Get schema"
+      },
+      {
+        "script": "requests/data-management/publish-datasets/publish_to_open_data.py",
+        "label": "2. Publish"
+      }
     ]
   },
   {
@@ -24,8 +42,14 @@
     "name": "Create or refresh a dataset with metadata",
     "description": "Customer pattern: create a dataset with custom metadata, then update data and metadata later.",
     "steps": [
-      {"script": "requests/data-management/revision-and-metadata/customer/create_new_dataset_with_metadata.py", "label": "1. Create with metadata"},
-      {"script": "requests/data-management/revision-and-metadata/customer/update_dataset_metadata.py", "label": "2. Update data + metadata"}
+      {
+        "script": "requests/data-management/revision-and-metadata/customer/create_new_dataset_with_metadata.py",
+        "label": "1. Create with metadata"
+      },
+      {
+        "script": "requests/data-management/revision-and-metadata/customer/update_dataset_metadata.py",
+        "label": "2. Update data + metadata"
+      }
     ]
   },
   {
@@ -33,9 +57,18 @@
     "name": "Search stories for a string",
     "description": "List story UIDs, then fetch each draft and search it.",
     "steps": [
-      {"script": "requests/story-management/story-search/list-story-uids.py", "label": "1. List story UIDs"},
-      {"script": "requests/story-management/story-search/search-all-stories.py", "label": "2. Search all stories"},
-      {"script": "requests/story-management/story-search/story-url-search.py", "label": "(single story)"}
+      {
+        "script": "requests/story-management/story-search/list-story-uids.py",
+        "label": "1. List story UIDs"
+      },
+      {
+        "script": "requests/story-management/story-search/search-all-stories.py",
+        "label": "2. Search all stories"
+      },
+      {
+        "script": "requests/story-management/story-search/story-url-search.py",
+        "label": "(single story)"
+      }
     ]
   },
   {
@@ -43,9 +76,138 @@
     "name": "List and export datasets",
     "description": "List datasets on a domain, then export them (paged for large ones).",
     "steps": [
-      {"script": "requests/data-management/dataset-lister/dataset-lister.py", "label": "1. List datasets"},
-      {"script": "requests/data-management/dataset-exporter/dataset-exporter.py", "label": "2. Export"},
-      {"script": "requests/data-management/paged-csv-export/paged-export.py", "label": "(large datasets)"}
+      {
+        "script": "requests/data-management/dataset-lister/dataset-lister.py",
+        "label": "1. List datasets"
+      },
+      {
+        "script": "requests/data-management/dataset-exporter/dataset-exporter.py",
+        "label": "2. Export"
+      },
+      {
+        "script": "requests/data-management/paged-csv-export/paged-export.py",
+        "label": "(large datasets)"
+      }
+    ]
+  },
+  {
+    "id": "ts-dataset-not-updating",
+    "kind": "troubleshoot",
+    "name": "Dataset isn't updating",
+    "description": "Set domain + 4x4 in the header, then walk the steps until the failure shows up.",
+    "steps": [
+      {
+        "script": "endpoint:revision-history",
+        "label": "1. Latest revisions and failure details"
+      },
+      {
+        "script": "endpoint:activity-log-api",
+        "label": "2. What changed and when"
+      },
+      {
+        "script": "endpoint:get-upload-request-info",
+        "label": "3. Upload request + transform ids"
+      },
+      {
+        "script": "endpoint:find-transforms-on-dataset",
+        "label": "4. Transforms that may be failing"
+      },
+      {
+        "script": "endpoint:check-publication-status",
+        "label": "5. Any publication still running"
+      },
+      {
+        "script": "endpoint:datasync-job-logs",
+        "label": "6. DataSync log, if scheduled via DataSync"
+      }
+    ]
+  },
+  {
+    "id": "ts-schedule-not-running",
+    "kind": "troubleshoot",
+    "name": "Schedule isn't running",
+    "description": "Find the schedule, inspect it, check logs, raise quota if capped.",
+    "steps": [
+      {
+        "script": "endpoint:all-schedules-on-domain",
+        "label": "1. Find the schedule"
+      },
+      {
+        "script": "endpoint:check-schedule-details",
+        "label": "2. Schedule details"
+      },
+      {
+        "script": "endpoint:datasync-job-logs",
+        "label": "3. Job logs"
+      },
+      {
+        "script": "endpoint:increase-schedule-quota",
+        "label": "4. Raise quota (writes)"
+      }
+    ]
+  },
+  {
+    "id": "ts-broken-view",
+    "kind": "troubleshoot",
+    "name": "Broken view or lens",
+    "description": "Recover the query and check columns, replication and spatial parent.",
+    "steps": [
+      {
+        "script": "endpoint:get-broken-soql-query",
+        "label": "1. Original SOQL"
+      },
+      {
+        "script": "endpoint:find-columns-on-dataset",
+        "label": "2. Columns"
+      },
+      {
+        "script": "endpoint:check-view-replication-status",
+        "label": "3. Replication status"
+      },
+      {
+        "script": "endpoint:parent-dataset-of-spatial-lens",
+        "label": "4. Spatial lens parent"
+      }
+    ]
+  },
+  {
+    "id": "ts-migrated-asset",
+    "kind": "troubleshoot",
+    "name": "Migrated asset",
+    "description": "Trace a migrated asset to its original id and archive state.",
+    "steps": [
+      {
+        "script": "endpoint:find-obe-4x4",
+        "label": "1. Original 4x4"
+      },
+      {
+        "script": "endpoint:dataset-archive-status",
+        "label": "2. Archive status"
+      },
+      {
+        "script": "endpoint:dataset-archive-version-status",
+        "label": "3. Version status"
+      }
+    ]
+  },
+  {
+    "id": "ts-user-access",
+    "kind": "troubleshoot",
+    "name": "Who has access?",
+    "description": "Find a user, see their rights, review domain roles. Remove with the 'Remove users from roles' workflow.",
+    "steps": [
+      {
+        "script": "endpoint:find-users",
+        "label": "1. Find the user"
+      },
+      {
+        "script": "endpoint:user-details-rights",
+        "label": "2. Rights"
+      },
+      {
+        "script": "endpoint:view-roles-on-domain",
+        "label": "3. Domain roles"
+      }
     ]
   }
 ]

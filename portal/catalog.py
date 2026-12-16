@@ -30,6 +30,25 @@ def risk_of(name: str) -> str:
     return "read"
 
 
+def _flags(source: str) -> list[str]:
+    seen: list[str] = []
+    for flag in re.findall(r"add_argument\(\s*['\"](--[\w-]+)", source):
+        if flag not in seen:
+            seen.append(flag)
+    return seen
+
+
+def _params(url: str) -> list[str]:
+    seen: list[str] = []
+    for p in re.findall(r"\{(\w+)\}", url):
+        if p != "domain" and p not in seen:
+            seen.append(p)
+    return seen
+
+
+AUTH_VARS = ("SOCRATA_COOKIE", "SOCRATA_CSRF", "API_KEY", "API_SECRET")
+
+
 def _capabilities(source: str) -> dict:
     no_confirm = "--no-confirm" in source
     return {
@@ -67,7 +86,7 @@ def build_workflows(scripts_dir: Path) -> list[dict]:
             cat = known[st["id"]]["category"]
             if cat not in cats:
                 cats.append(cat)
-        out.append({"id": wf["id"], "name": wf["name"], "description": wf.get("description", ""), "steps": steps, "categories": cats})
+        out.append({"id": wf["id"], "kind": wf.get("kind", "workflow"), "name": wf["name"], "description": wf.get("description", ""), "steps": steps, "categories": cats})
     return out
 
 
@@ -75,13 +94,34 @@ def _rank(category: str) -> int:
     return CATEGORY_ORDER.index(category) if category in CATEGORY_ORDER else len(CATEGORY_ORDER)
 
 
-def build_catalog(scripts_dir: Path) -> list[dict]:
+def _meta(scripts_dir: Path) -> dict:
+    path = Path(scripts_dir) / "catalog-meta.json"
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def _humanize(name: str) -> str:
+    text = re.sub(r"[-_]+", " ", name.removesuffix(".py")).strip()
+    return text[:1].upper() + text[1:]
+
+
+def build_catalog(scripts_dir: Path, include_hidden: bool = False) -> list[dict]:
     scripts_dir = Path(scripts_dir)
     membership: dict[str, list[str]] = {}
     for wf in _manifest(scripts_dir):
         for st in wf.get("steps", []):
             membership.setdefault(st["script"], []).append(wf["id"])
+    meta = _meta(scripts_dir)
+    doc_rules = meta.pop("_docs", {})
     items = _scan(scripts_dir)
+    for item in items:
+        key = f"{item['category']}/{item['subcategory']}"
+        item["docs"] = [d for d, prefixes in doc_rules.items() if any(key.startswith(p) for p in prefixes)]
+        m = meta.get(item["id"], {})
+        item["title"] = m.get("title") or item.get("title") or _humanize(item["name"])
+        item["status"] = m.get("status", "active")
+        item["replaced_by"] = m.get("replaced_by", "")
+    if not include_hidden:
+        items = [i for i in items if i["status"] != "hidden"]
     items.sort(key=lambda i: (_rank(i["category"]), i["subcategory"], i["id"]))
     for item in items:
         item["workflows"] = membership.get(item["id"], [])
@@ -114,13 +154,19 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
         {
             "id": ENDPOINT_PREFIX + _slug(e["name"]),
             "category": e["category"],
-            "subcategory": "API endpoints",
+            "subcategory": e.get("subcategory", "API endpoints"),
             "name": e["name"],
+            "title": e["name"],
+            "method": e["method"],
+            "url": e["url"],
             "area": "requests/troubleshooting",
             "summary": e.get("description", ""),
             "language": "endpoint",
             "risk": e.get("risk", "read" if e["method"] == "GET" else "write"),
             "destructive": e.get("risk", "write" if e["method"] != "GET" else "read") == "destructive",
+            "params": _params(e["url"]),
+            "flags": [],
+            "auth": ["SOCRATA_COOKIE"],
             "supports_dry_run": True,
             "no_confirm_flag": False,
             "interactive": False,
@@ -131,7 +177,7 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
 
 
 def _endpoint_doc(e: dict) -> str:
-    params = sorted({p for p in re.findall(r"\{(\w+)\}", e["url"]) if p != "domain"})
+    params = _params(e["url"])
     hints = " ".join(f"--param {p}=<value>" for p in params)
     return (
         f"{e['method']} {e['url']}\n\n{e.get('description', '')}\n\n"
@@ -161,6 +207,9 @@ def _scan(scripts_dir: Path) -> list[dict]:
                 "language": "python",
                 "risk": risk,
                 "destructive": risk == "destructive",
+                "params": [],
+                "flags": _flags(source),
+                "auth": [v for v in AUTH_VARS if v in source],
                 **_capabilities(source),
             }
         )
@@ -168,9 +217,10 @@ def _scan(scripts_dir: Path) -> list[dict]:
 
 
 def script_detail(scripts_dir: Path, script_id: str) -> dict | None:
-    for item in build_catalog(scripts_dir):
+    for item in build_catalog(scripts_dir, include_hidden=True):
         if item["id"] == script_id:
             ep = endpoint_by_id(scripts_dir, script_id)
             doc = _endpoint_doc(ep) if ep else _docstring(Path(scripts_dir) / script_id)
-            return {**item, "doc": doc}
+            readme = Path(scripts_dir) / item["area"] / "README.md" if item["language"] == "python" else None
+            return {**item, "doc": doc, "readme": readme.read_text(errors="replace")[:4000] if readme and readme.is_file() else ""}
     return None

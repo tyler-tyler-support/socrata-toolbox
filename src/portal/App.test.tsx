@@ -138,11 +138,11 @@ describe('portal App', () => {
     expect(await screen.findByText(/No _frontend_session cookie/)).toBeInTheDocument();
   });
 
-  it('shows the docstring when a script is selected and prefills --dry-run for destructive scripts', async () => {
+  it('shows the docstring when a script is selected and defaults risky scripts to Preview', async () => {
     setup();
     await userEvent.click(await screen.findByText('remove-users.py'));
     expect(await screen.findByText('DOC for requests/roles/remove-users.py')).toBeInTheDocument();
-    expect(screen.getByLabelText('Arguments')).toHaveValue('--dry-run ');
+    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('runs a safe script and shows output', async () => {
@@ -160,8 +160,8 @@ describe('portal App', () => {
     setup();
     await userEvent.click(await screen.findByText('remove-users.py'));
     const args = await screen.findByLabelText('Arguments');
-    await userEvent.clear(args);
     await userEvent.type(args, '--execute');
+    await userEvent.click(screen.getByRole('tab', { name: 'Execute' }));
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));
     expect(mocked.runScript).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -197,11 +197,9 @@ describe('portal App', () => {
     setup();
     await userEvent.click(await screen.findByText('remove_x.py'));
     expect(await screen.findByText(/needs a terminal/)).toBeInTheDocument();
-    const args = screen.getByLabelText('Arguments');
-    await userEvent.clear(args);
-    expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
-    await userEvent.type(args, '--dry-run');
     expect(screen.getByRole('button', { name: 'Run' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('tab', { name: 'Execute' }));
+    expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
   });
 
   it('explains scripts configured in source instead of by arguments', async () => {
@@ -209,6 +207,171 @@ describe('portal App', () => {
     setup();
     await userEvent.click(await screen.findByText('baked.py'));
     expect(await screen.findByText(/no command-line arguments/i)).toBeInTheDocument();
+  });
+
+  it('puts legacy and helper scripts in collapsed sections with titles, pointing legacy at its replacement', async () => {
+    mocked.listScripts.mockResolvedValue([
+      script('requests/a/new.py', { title: 'Shiny new' }),
+      script('requests/a/old-cookie-auth.py', { status: 'legacy', replaced_by: 'requests/a/new.py', title: 'Old twin' }),
+      script('requests/a/helper.py', { status: 'helper', title: 'Auth helper' }),
+    ]);
+    mocked.getScript.mockImplementation(async (id) => ({ ...script(id, id.includes('old') ? { status: 'legacy', replaced_by: 'requests/a/new.py' } : {}), doc: `DOC ${id}` }));
+    setup();
+    expect(await screen.findByText('Shiny new')).toBeInTheDocument();
+    expect(screen.queryByText('Old twin')).not.toBeInTheDocument();
+    expect(screen.queryByText('Auth helper')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Legacy/ }));
+    await userEvent.click(await screen.findByText('Old twin'));
+    expect(await screen.findByText(/Superseded by/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Open replacement' }));
+    expect(await screen.findByText('DOC requests/a/new.py')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Helpers/ }));
+    expect(await screen.findByText('Auth helper')).toBeInTheDocument();
+  });
+
+  const endpoint = (id: string, extra = {}) =>
+    script(id, { language: 'endpoint', name: 'Delete Asset', title: 'Delete Asset', category: 'Admin', subcategory: 'API endpoints', params: ['4x4'], flags: [], ...extra });
+
+  it('builds an endpoint form from its params, prefilled from the shared context', async () => {
+    only(endpoint('endpoint:read-thing'));
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'data.example.gov');
+    await userEvent.type(screen.getByLabelText('Context 4x4'), 'abcd-1234');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    expect(screen.getByLabelText('4x4')).toHaveValue('abcd-1234');
+    expect(screen.queryByLabelText('Arguments')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() =>
+      expect(mocked.runScript).toHaveBeenCalledWith('endpoint:read-thing', ['--domain', 'data.example.gov', '--param', '4x4=abcd-1234'], false),
+    );
+  });
+
+  it('disables an endpoint run until domain and params are filled', async () => {
+    only(endpoint('endpoint:read-thing'));
+    setup();
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
+    expect(screen.getByText(/Set the domain/)).toBeInTheDocument();
+  });
+
+  it('previews a write endpoint by default and confirms before executing for real', async () => {
+    only(endpoint('endpoint:del', { risk: 'destructive', destructive: true }));
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.type(screen.getByLabelText('Context 4x4'), 'abcd-1234');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() => expect(mocked.runScript).toHaveBeenLastCalledWith('endpoint:del', ['--domain', 'd.gov', '--param', '4x4=abcd-1234', '--dry-run'], false));
+    await userEvent.click(screen.getByRole('tab', { name: 'Execute' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Run anyway' }));
+    await waitFor(() => expect(mocked.runScript).toHaveBeenLastCalledWith('endpoint:del', ['--domain', 'd.gov', '--param', '4x4=abcd-1234'], true));
+  });
+
+  it('fills --domain from the context for scripts that accept it', async () => {
+    only(script('requests/p/get_x.py', { flags: ['--domain'] }));
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.click(await screen.findByText('get_x.py'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    await waitFor(() => expect(mocked.runScript).toHaveBeenCalledWith('requests/p/get_x.py', ['--domain', 'd.gov'], false));
+  });
+
+  it('warns when an item needs credentials that are not set', async () => {
+    only(script('requests/p/needs_key.py', { auth: ['API_KEY', 'API_SECRET'] }));
+    setup();
+    await userEvent.click(await screen.findByText('needs_key.py'));
+    expect(await screen.findByText(/Needs credentials \(API_KEY or API_SECRET\)/)).toBeInTheDocument();
+  });
+
+  it('shows HTTP status and copies output / curl for endpoint results', async () => {
+    const writeText = jest.fn();
+    Object.assign(navigator, { clipboard: { writeText } });
+    only(endpoint('endpoint:read-thing', { params: [] }));
+    mocked.runScript.mockResolvedValue({ exit_code: 0, stdout: 'GET https://d.gov/api/health -> 200\n{"ok": true}', stderr: '', timed_out: false });
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    expect(await screen.findByText('HTTP 200')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy as curl' }));
+    expect(writeText).toHaveBeenLastCalledWith(`curl -X GET 'https://d.gov/api/health' -H "Cookie: $SOCRATA_COOKIE" -H "X-CSRF-Token: $SOCRATA_CSRF"`);
+    await userEvent.click(screen.getByRole('button', { name: 'Copy output' }));
+    expect(writeText).toHaveBeenLastCalledWith('GET https://d.gov/api/health -> 200\n{"ok": true}');
+  });
+
+  it('labels a dry run as a preview', async () => {
+    only(endpoint('endpoint:del', { risk: 'destructive', destructive: true, params: [] }));
+    mocked.runScript.mockResolvedValue({ exit_code: 0, stdout: 'DRY RUN: DELETE https://d.gov/api/views/x', stderr: '', timed_out: false });
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    expect(await screen.findByText('Preview', { selector: 'forge-badge' })).toBeInTheDocument();
+  });
+
+  it('lists troubleshoot workflows in their own section and steps through them', async () => {
+    mocked.listWorkflows.mockResolvedValue([
+      { id: 't1', kind: 'troubleshoot', name: 'Not updating', description: 'Walk it.', categories: ['Cat A'], steps: [
+        { id: 'requests/configs/get-configs.py', label: '1. First' },
+        { id: 'requests/roles/remove-users.py', label: '2. Second' },
+      ] },
+    ]);
+    setup();
+    await userEvent.click(await screen.findByText(/Not updating/));
+    expect(screen.getByRole('button', { name: /^Troubleshoot/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Workflows/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /1\. First/ }));
+    expect(await screen.findByText(/Not updating: step 1 of 2/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText(/step 2 of 2/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    // picking a script from the category tree leaves the workflow
+    const tree = screen.getAllByText('get-configs.py');
+    await userEvent.click(tree[tree.length - 1]);
+    await waitFor(() => expect(screen.queryByText(/step \d of 2/)).not.toBeInTheDocument());
+  });
+
+  it('searches endpoint URL and method, and filters by risk chips', async () => {
+    mocked.listScripts.mockResolvedValue([
+      script('endpoint:a', { title: 'Alpha', name: 'Alpha', method: 'GET', url: 'https://{domain}/api/views/{4x4}' }),
+      script('endpoint:b', { title: 'Bravo', name: 'Bravo', method: 'DELETE', url: 'https://{domain}/api/roles', risk: 'destructive', destructive: true }),
+      script('endpoint:c', { title: 'Charlie', name: 'Charlie', method: 'POST', url: 'https://{domain}/api/x', risk: 'write' }),
+    ]);
+    setup();
+    await screen.findByText('Alpha');
+    await userEvent.type(screen.getByLabelText('Filter scripts'), 'api/roles');
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+    expect(screen.getByText('Bravo')).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Filter scripts'));
+    await userEvent.type(screen.getByLabelText('Filter scripts'), 'post');
+    expect(screen.getByText('Charlie')).toBeInTheDocument();
+    expect(screen.queryByText('Bravo')).not.toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Filter scripts'));
+    await userEvent.click(screen.getByRole('button', { name: 'Destructive' }));
+    expect(screen.getByText('Bravo')).toBeInTheDocument();
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
+  });
+
+  it('shows linked reference docs and the folder README on the detail view', async () => {
+    only(script('requests/p/get_x.py', { docs: ['Gateway Plugin and Schedule API Reference.md'] }));
+    mocked.getScript.mockResolvedValue({ ...script('requests/p/get_x.py', { docs: ['Gateway Plugin and Schedule API Reference.md'] }), doc: 'DOC x', readme: '# Folder notes' });
+    setup();
+    await userEvent.click(await screen.findByText('get_x.py'));
+    const link = await screen.findByRole('link', { name: 'Gateway Plugin and Schedule API Reference.md' });
+    expect(link).toHaveAttribute('href', '/docs/Gateway%20Plugin%20and%20Schedule%20API%20Reference.md');
+    expect(screen.queryByText('# Folder notes')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Folder README'));
+    expect(await screen.findByText('# Folder notes')).toBeInTheDocument();
   });
 
   it('shows a run error', async () => {

@@ -37,7 +37,7 @@ def test_read_only_helpers_not_destructive():
 def test_items_carry_category_and_subcategory(scripts_dir):
     items = {i["id"]: i for i in build_catalog(scripts_dir)}
     s = items["requests/user-management/remove-roles/remove-users.py"]
-    assert (s["category"], s["subcategory"]) == ("Users & Roles", "Role removal")
+    assert (s["category"], s["subcategory"]) == ("Users & Roles", "Roles & access")
     c = items["requests/configurations/get-configs.py"]
     assert c["category"] == "Admin"
 
@@ -46,7 +46,7 @@ def test_unknown_area_falls_back_to_other(scripts_dir):
     from portal.taxonomy import categorize
 
     assert categorize("brand/new/thing.py") == ("Other", "")
-    assert categorize("socrata-api-runner.py") == ("Other", "API runner")
+    assert categorize("socrata-api-runner.py") == ("Other", "Utilities")
 
 
 def test_workflows_resolve_steps_and_tag_scripts(scripts_dir):
@@ -135,3 +135,66 @@ def test_script_capability_flags(scripts_dir):
     assert it["requests/data-management/publish-datasets/baked.py"]["has_cli"] is False
     assert it["requests/data-management/publish-datasets/publish_it.py"]["has_cli"] is True
     assert it["endpoint:health-check"]["supports_dry_run"] and it["endpoint:health-check"]["has_cli"]
+
+
+def test_titles_humanized_and_overridable(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["requests/configurations/get-configs.py"]["title"] == "Get configs"
+    assert it["requests/configurations/slow.py"]["title"] == "Slow thing"
+    assert it["endpoint:health-check"]["title"] == "Health Check"
+
+
+def test_status_and_replacement(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["requests/configurations/get-configs.py"]["status"] == "active"
+    assert it["requests/configurations/slow.py"]["status"] == "legacy"
+    assert it["requests/configurations/slow.py"]["replaced_by"] == "requests/configurations/get-configs.py"
+    assert it["requests/data-management/publish-datasets/baked.py"]["status"] == "helper"
+
+
+def test_hidden_omitted_from_list_but_resolvable(scripts_dir):
+    from portal.catalog import script_detail
+
+    assert "requests/troubleshooting/api-troubleshooter.py" not in _items(scripts_dir)
+    assert script_detail(scripts_dir, "requests/troubleshooting/api-troubleshooter.py") is not None
+
+
+def test_endpoint_params_exclude_domain_and_keep_order(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["endpoint:delete-asset"]["params"] == ["4x4"]
+    assert it["endpoint:health-check"]["params"] == []
+
+
+def test_script_flags_from_add_argument(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["requests/user-management/remove-roles/remove-users.py"]["flags"] == ["--dry-run", "--execute"]
+    assert it["requests/configurations/get-configs.py"]["flags"] == []
+
+
+def test_auth_env_vars_detected(scripts_dir):
+    (scripts_dir / "requests" / "configurations" / "needs_key.py").write_text(
+        'import os\nk = os.environ["API_KEY"]; s = os.environ.get("API_SECRET")\n'
+    )
+    it = _items(scripts_dir)
+    assert it["requests/configurations/needs_key.py"]["auth"] == ["API_KEY", "API_SECRET"]
+    assert it["requests/configurations/get-configs.py"]["auth"] == []
+    assert it["endpoint:health-check"]["auth"] == ["SOCRATA_COOKIE"]
+
+
+def test_endpoint_exposes_method_and_url_for_search(scripts_dir):
+    e = _items(scripts_dir)["endpoint:delete-asset"]
+    assert e["method"] == "DELETE" and e["url"] == "https://{domain}/api/views/{4x4}"
+
+
+def test_docs_linked_by_category_prefix(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["endpoint:delete-asset"]["docs"] == ["guide.md"]
+    assert it["endpoint:health-check"]["docs"] == []
+
+
+def test_detail_includes_folder_readme(scripts_dir):
+    from portal.catalog import script_detail
+
+    d = script_detail(scripts_dir, "requests/configurations/get-configs.py")
+    assert d["readme"].startswith("# Config scripts")
+    assert script_detail(scripts_dir, "endpoint:health-check")["readme"] == ""
