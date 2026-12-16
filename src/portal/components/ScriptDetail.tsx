@@ -7,7 +7,7 @@ import { Tabs } from '@popup/components/ui/Tabs';
 import { ResultView } from './ResultView';
 import { TextField } from '@popup/components/ui/TextField';
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { runSelected, selectScript } from '../store/portalSlice';
+import { runSelected, selectScript, setActiveStep } from '../store/portalSlice';
 import { parseArgs } from '../utils/parseArgs';
 
 const MODES = [
@@ -24,6 +24,8 @@ export function ScriptDetail() {
   const detail = useAppSelector((s) => s.portal.detail);
   const run = useAppSelector((s) => s.portal.run);
   const ctx = useAppSelector((s) => s.portal.context);
+  const workflows = useAppSelector((s) => s.portal.workflows);
+  const activeStep = useAppSelector((s) => s.portal.activeStep);
   const session = useAppSelector((s) => s.session.state);
   const [args, setArgs] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
@@ -46,6 +48,13 @@ export function ScriptDetail() {
   useEffect(() => {
     setParams((p) => ('4x4' in p ? { ...p, '4x4': ctx.fourByFour } : p));
   }, [ctx.fourByFour]);
+
+  const wf = activeStep && workflows.find((w) => w.id === activeStep.workflowId);
+  const goStep = (index: number) => {
+    if (!wf) return;
+    dispatch(setActiveStep({ workflowId: wf.id, index }));
+    dispatch(selectScript(wf.steps[index].id));
+  };
 
   if (!detail) return <p className="text-sm text-muted-foreground">Select a script.</p>;
 
@@ -71,6 +80,13 @@ export function ScriptDetail() {
 
   return (
     <Card padding="sm">
+      {wf && activeStep && (
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-xs text-muted-foreground">{wf.name}: step {activeStep.index + 1} of {wf.steps.length}</span>
+          <Button size="sm" variant="outline" disabled={activeStep.index === 0} onClick={() => goStep(activeStep.index - 1)}>Back</Button>
+          <Button size="sm" variant="outline" disabled={activeStep.index >= wf.steps.length - 1} onClick={() => goStep(activeStep.index + 1)}>Next</Button>
+        </div>
+      )}
       <h2 className="text-sm font-semibold">{detail.title ?? detail.name}</h2>
       <p className="text-[11px] text-muted-foreground break-all">{detail.id}</p>
       {detail.status === 'legacy' && (

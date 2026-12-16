@@ -37,7 +37,7 @@ def test_read_only_helpers_not_destructive():
 def test_items_carry_category_and_subcategory(scripts_dir):
     items = {i["id"]: i for i in build_catalog(scripts_dir)}
     s = items["requests/user-management/remove-roles/remove-users.py"]
-    assert (s["category"], s["subcategory"]) == ("Users & Roles", "Role removal")
+    assert (s["category"], s["subcategory"]) == ("Users & Roles", "Roles & access")
     c = items["requests/configurations/get-configs.py"]
     assert c["category"] == "Admin"
 
@@ -46,7 +46,7 @@ def test_unknown_area_falls_back_to_other(scripts_dir):
     from portal.taxonomy import categorize
 
     assert categorize("brand/new/thing.py") == ("Other", "")
-    assert categorize("socrata-api-runner.py") == ("Other", "API runner")
+    assert categorize("socrata-api-runner.py") == ("Other", "Utilities")
 
 
 def test_workflows_resolve_steps_and_tag_scripts(scripts_dir):

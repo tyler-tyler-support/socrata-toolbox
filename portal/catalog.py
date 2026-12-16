@@ -86,7 +86,7 @@ def build_workflows(scripts_dir: Path) -> list[dict]:
             cat = known[st["id"]]["category"]
             if cat not in cats:
                 cats.append(cat)
-        out.append({"id": wf["id"], "name": wf["name"], "description": wf.get("description", ""), "steps": steps, "categories": cats})
+        out.append({"id": wf["id"], "kind": wf.get("kind", "workflow"), "name": wf["name"], "description": wf.get("description", ""), "steps": steps, "categories": cats})
     return out
 
 
@@ -151,7 +151,7 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
         {
             "id": ENDPOINT_PREFIX + _slug(e["name"]),
             "category": e["category"],
-            "subcategory": "API endpoints",
+            "subcategory": e.get("subcategory", "API endpoints"),
             "name": e["name"],
             "title": e["name"],
             "area": "requests/troubleshooting",

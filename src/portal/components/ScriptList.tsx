@@ -3,7 +3,7 @@ import { Badge } from '@popup/components/ui/Badge';
 import { Button } from '@popup/components/ui/Button';
 import { TextField } from '@popup/components/ui/TextField';
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { selectFilteredScripts, selectFilteredWorkflows, selectScript, setFilter } from '../store/portalSlice';
+import { selectFilteredScripts, selectFilteredWorkflows, selectScript, setActiveStep, setFilter } from '../store/portalSlice';
 import type { ScriptSummary } from '../types';
 import { TreeNode } from './TreeNode';
 
@@ -49,8 +49,11 @@ export function ScriptList() {
       return next;
     });
 
-  const scriptButton = (id: string, name: string, label?: string, risk?: ScriptSummary['risk']) => (
-    <Button key={id} size="sm" className="script-item" variant={id === selectedId ? 'secondary' : 'ghost'} onClick={() => dispatch(selectScript(id))}>
+  const scriptButton = (id: string, name: string, label?: string, risk?: ScriptSummary['risk'], step?: { workflowId: string; index: number }) => (
+    <Button key={id} size="sm" className="script-item" variant={id === selectedId ? 'secondary' : 'ghost'} onClick={() => {
+      dispatch(setActiveStep(step ?? null));
+      dispatch(selectScript(id));
+    }}>
       <span className="script-item-label">
         {label && <span className="block text-[11px] text-muted-foreground">{label}</span>}
         {name}
@@ -63,18 +66,23 @@ export function ScriptList() {
   return (
     <div className="flex flex-col gap-2">
       <TextField aria-label="Filter scripts" placeholder="Filter scripts…" value={filter} onChange={(e) => dispatch(setFilter(e.target.value))} />
-      {workflows.length > 0 && (
-        <TreeNode open={isOpen('sec:workflows')} onToggle={() => toggle('sec:workflows')} header={<Heading level={1} count={workflows.length}>Workflows</Heading>}>
-          {workflows.map((w) => (
-            <TreeNode key={w.id} open={isOpen(`wf:${w.id}`)} onToggle={() => toggle(`wf:${w.id}`)} header={<Heading level={2} count={w.steps.length}>{w.name}</Heading>}>
-              <p className="text-xs text-muted-foreground px-1 pb-1">{w.description}</p>
-              {w.steps.map((st) => {
-                const s = nameOf.get(st.id);
-                return scriptButton(st.id, s?.title ?? s?.name ?? st.id, st.label, s?.risk);
-              })}
-            </TreeNode>
-          ))}
-        </TreeNode>
+      {[
+        { key: 'sec:troubleshoot', label: 'Troubleshoot', list: workflows.filter((w) => w.kind === 'troubleshoot') },
+        { key: 'sec:workflows', label: 'Workflows', list: workflows.filter((w) => w.kind !== 'troubleshoot') },
+      ].map(({ key, label, list }) =>
+        list.length > 0 ? (
+          <TreeNode key={key} open={isOpen(key)} onToggle={() => toggle(key)} header={<Heading level={1} count={list.length}>{label}</Heading>}>
+            {list.map((w) => (
+              <TreeNode key={w.id} open={isOpen(`wf:${w.id}`)} onToggle={() => toggle(`wf:${w.id}`)} header={<Heading level={2} count={w.steps.length}>{w.name}</Heading>}>
+                <p className="text-xs text-muted-foreground px-1 pb-1">{w.description}</p>
+                {w.steps.map((st, index) => {
+                  const s = nameOf.get(st.id);
+                  return scriptButton(st.id, s?.title ?? s?.name ?? st.id, st.label, s?.risk, { workflowId: w.id, index });
+                })}
+              </TreeNode>
+            ))}
+          </TreeNode>
+        ) : null,
       )}
       {tree.map(([category, subs]) => {
         const count = [...subs.values()].reduce((n, l) => n + l.length, 0);
