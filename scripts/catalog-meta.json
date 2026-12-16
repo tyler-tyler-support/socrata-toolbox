@@ -1,0 +1,79 @@
+{
+  "requests/user-management/remove-roles/remove-user-role-cookie-auth.py": {
+    "status": "legacy",
+    "replaced_by": "requests/user-management/remove-roles/remove-user-role.py"
+  },
+  "requests/user-management/remove-roles/remove-users-maryland.py": {
+    "status": "legacy",
+    "replaced_by": "requests/user-management/remove-roles/remove-users-from-roles.py"
+  },
+  "requests/user-management/remove-roles/remove-users-maryland-cookie-auth.py": {
+    "status": "legacy",
+    "replaced_by": "requests/user-management/remove-roles/remove-users-from-roles.py"
+  },
+  "requests/user-management/remove-roles/remove-users-modular-auth.py": {
+    "status": "legacy",
+    "replaced_by": "requests/user-management/remove-roles/remove-users-from-roles.py"
+  },
+  "requests/data-management/dataset-lister/dataset-lister-cookie-auth.py": {
+    "status": "legacy",
+    "replaced_by": "requests/data-management/dataset-lister/dataset-lister.py"
+  },
+  "requests/data-management/dataset-exporter/dataset-exporter-cookie-auth.py": {
+    "status": "legacy",
+    "replaced_by": "requests/data-management/dataset-exporter/dataset-exporter.py"
+  },
+  "requests/data-management/paged-csv-export/paged-export-cookie-auth.py": {
+    "status": "legacy",
+    "replaced_by": "requests/data-management/paged-csv-export/paged-export.py"
+  },
+  "requests/user-management/remove-roles/auth-script.py": {
+    "status": "hidden",
+    "replaced_by": "utilities/shared/auth-script.py"
+  },
+  "utilities/shared/auth-script.py": {
+    "status": "helper"
+  },
+  "requests/user-management/remove-roles/example-using-auth.py": {
+    "status": "hidden",
+    "replaced_by": "utilities/shared/example-using-auth.py"
+  },
+  "utilities/shared/example-using-auth.py": {
+    "status": "helper"
+  },
+  "requests/user-management/remove-roles/user-list-template.py": {
+    "status": "hidden",
+    "replaced_by": "utilities/shared/user-list-template.py"
+  },
+  "utilities/shared/user-list-template.py": {
+    "status": "helper"
+  },
+  "requests/data-management/revision-and-metadata/examples/create_new_dataset_metadata.py": {
+    "status": "helper",
+    "note": "Worked example; see customer/ for the maintained pattern"
+  },
+  "requests/data-management/revision-and-metadata/examples/update_dataset_metadata.py": {
+    "status": "helper",
+    "note": "Worked example; see customer/ for the maintained pattern"
+  },
+  "requests/data-management/revision-and-metadata/examples/update_dataset_with_data_metadata.py": {
+    "status": "helper",
+    "note": "Worked example; see customer/ for the maintained pattern"
+  },
+  "requests/troubleshooting/api-troubleshooter.py": {
+    "status": "hidden",
+    "note": "Runner behind the endpoint entries"
+  },
+  "requests/configurations/get-configurations-cookie-auth.py": {
+    "title": "Get configurations"
+  },
+  "requests/configurations/post-configuration-cookie-auth.py": {
+    "title": "Create configuration"
+  },
+  "utilities/4x4-swap/4x4-swap.py": {
+    "title": "Swap 4x4 identifiers"
+  },
+  "socrata-api-runner.py": {
+    "title": "Socrata API runner (get/create configs, users, approvals)"
+  }
+}

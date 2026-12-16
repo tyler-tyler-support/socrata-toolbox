@@ -5,7 +5,7 @@ import { Card } from '@popup/components/ui/Card';
 import { Dialog } from '@popup/components/ui/Dialog';
 import { TextField } from '@popup/components/ui/TextField';
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { runSelected } from '../store/portalSlice';
+import { runSelected, selectScript } from '../store/portalSlice';
 import { parseArgs } from '../utils/parseArgs';
 
 /** Destructive scripts need `--dry-run` or an explicit confirmation (mirrors the server rule). */
@@ -37,6 +37,14 @@ export function ScriptDetail() {
   return (
     <Card padding="sm">
       <h2 className="text-sm font-semibold break-all">{detail.id}</h2>
+      {detail.status === 'legacy' && (
+        <Alert variant="warning">
+          Superseded by <code>{detail.replaced_by || 'a newer script'}</code>.
+          {detail.replaced_by && (
+            <Button size="sm" variant="outline" onClick={() => dispatch(selectScript(detail.replaced_by!))}>Open replacement</Button>
+          )}
+        </Alert>
+      )}
       <pre className="my-3 whitespace-pre-wrap text-xs text-muted-foreground">{detail.doc || '(no docstring)'}</pre>
       {detail.interactive && (
         <Alert variant="warning">This script prompts on stdin and needs a terminal. Only <code>--dry-run</code> works here.</Alert>

@@ -135,3 +135,25 @@ def test_script_capability_flags(scripts_dir):
     assert it["requests/data-management/publish-datasets/baked.py"]["has_cli"] is False
     assert it["requests/data-management/publish-datasets/publish_it.py"]["has_cli"] is True
     assert it["endpoint:health-check"]["supports_dry_run"] and it["endpoint:health-check"]["has_cli"]
+
+
+def test_titles_humanized_and_overridable(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["requests/configurations/get-configs.py"]["title"] == "Get configs"
+    assert it["requests/configurations/slow.py"]["title"] == "Slow thing"
+    assert it["endpoint:health-check"]["title"] == "Health Check"
+
+
+def test_status_and_replacement(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["requests/configurations/get-configs.py"]["status"] == "active"
+    assert it["requests/configurations/slow.py"]["status"] == "legacy"
+    assert it["requests/configurations/slow.py"]["replaced_by"] == "requests/configurations/get-configs.py"
+    assert it["requests/data-management/publish-datasets/baked.py"]["status"] == "helper"
+
+
+def test_hidden_omitted_from_list_but_resolvable(scripts_dir):
+    from portal.catalog import script_detail
+
+    assert "requests/troubleshooting/api-troubleshooter.py" not in _items(scripts_dir)
+    assert script_detail(scripts_dir, "requests/troubleshooting/api-troubleshooter.py") is not None
