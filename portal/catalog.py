@@ -46,6 +46,9 @@ def _params(url: str) -> list[str]:
     return seen
 
 
+AUTH_VARS = ("SOCRATA_COOKIE", "SOCRATA_CSRF", "API_KEY", "API_SECRET")
+
+
 def _capabilities(source: str) -> dict:
     no_confirm = "--no-confirm" in source
     return {
@@ -158,6 +161,7 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
             "destructive": e.get("risk", "write" if e["method"] != "GET" else "read") == "destructive",
             "params": _params(e["url"]),
             "flags": [],
+            "auth": ["SOCRATA_COOKIE"],
             "supports_dry_run": True,
             "no_confirm_flag": False,
             "interactive": False,
@@ -200,6 +204,7 @@ def _scan(scripts_dir: Path) -> list[dict]:
                 "destructive": risk == "destructive",
                 "params": [],
                 "flags": _flags(source),
+                "auth": [v for v in AUTH_VARS if v in source],
                 **_capabilities(source),
             }
         )

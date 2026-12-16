@@ -169,3 +169,13 @@ def test_script_flags_from_add_argument(scripts_dir):
     it = _items(scripts_dir)
     assert it["requests/user-management/remove-roles/remove-users.py"]["flags"] == ["--dry-run", "--execute"]
     assert it["requests/configurations/get-configs.py"]["flags"] == []
+
+
+def test_auth_env_vars_detected(scripts_dir):
+    (scripts_dir / "requests" / "configurations" / "needs_key.py").write_text(
+        'import os\nk = os.environ["API_KEY"]; s = os.environ.get("API_SECRET")\n'
+    )
+    it = _items(scripts_dir)
+    assert it["requests/configurations/needs_key.py"]["auth"] == ["API_KEY", "API_SECRET"]
+    assert it["requests/configurations/get-configs.py"]["auth"] == []
+    assert it["endpoint:health-check"]["auth"] == ["SOCRATA_COOKIE"]

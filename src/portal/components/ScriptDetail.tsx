@@ -4,6 +4,7 @@ import { Button } from '@popup/components/ui/Button';
 import { Card } from '@popup/components/ui/Card';
 import { Dialog } from '@popup/components/ui/Dialog';
 import { Tabs } from '@popup/components/ui/Tabs';
+import { ResultView } from './ResultView';
 import { TextField } from '@popup/components/ui/TextField';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { runSelected, selectScript } from '../store/portalSlice';
@@ -23,6 +24,7 @@ export function ScriptDetail() {
   const detail = useAppSelector((s) => s.portal.detail);
   const run = useAppSelector((s) => s.portal.run);
   const ctx = useAppSelector((s) => s.portal.context);
+  const session = useAppSelector((s) => s.session.state);
   const [args, setArgs] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [mode, setMode] = useState('execute');
@@ -80,6 +82,9 @@ export function ScriptDetail() {
         </Alert>
       )}
       <pre className="my-3 whitespace-pre-wrap text-xs text-muted-foreground">{detail.doc || '(no docstring)'}</pre>
+      {(detail.auth?.length ?? 0) > 0 && !detail.auth!.some((k) => session[k as keyof typeof session]) && (
+        <Alert variant="warning">Needs credentials ({detail.auth!.join(' or ')}): set them in the Credentials menu.</Alert>
+      )}
       {detail.interactive && (
         <Alert variant="warning">This script prompts on stdin and needs a terminal. Only <code>--dry-run</code> works here.</Alert>
       )}
@@ -127,13 +132,7 @@ export function ScriptDetail() {
         {run.status === 'running' && <p className="text-sm">Running…</p>}
         {run.status === 'error' && <Alert variant="error">{run.error}</Alert>}
         {run.status === 'done' && run.result && (
-          <>
-            <p className="text-xs text-muted-foreground">
-              {run.result.timed_out ? 'timed out' : `exit ${run.result.exit_code}`}
-            </p>
-            {run.result.stdout && <pre className="output">{run.result.stdout}</pre>}
-            {run.result.stderr && <pre className="output output-err">{run.result.stderr}</pre>}
-          </>
+          <ResultView result={run.result} endpoint={isEndpoint} />
         )}
       </div>
     </Card>

@@ -14,6 +14,7 @@ export interface ScriptSummary {
   interactive: boolean;
   has_cli: boolean;
   params?: string[];
+  auth?: string[];
   flags?: string[];
   title?: string;
   status?: 'active' | 'legacy' | 'helper';

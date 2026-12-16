@@ -281,6 +281,41 @@ describe('portal App', () => {
     await waitFor(() => expect(mocked.runScript).toHaveBeenCalledWith('requests/p/get_x.py', ['--domain', 'd.gov'], false));
   });
 
+  it('warns when an item needs credentials that are not set', async () => {
+    only(script('requests/p/needs_key.py', { auth: ['API_KEY', 'API_SECRET'] }));
+    setup();
+    await userEvent.click(await screen.findByText('needs_key.py'));
+    expect(await screen.findByText(/Needs credentials \(API_KEY or API_SECRET\)/)).toBeInTheDocument();
+  });
+
+  it('shows HTTP status and copies output / curl for endpoint results', async () => {
+    const writeText = jest.fn();
+    Object.assign(navigator, { clipboard: { writeText } });
+    only(endpoint('endpoint:read-thing', { params: [] }));
+    mocked.runScript.mockResolvedValue({ exit_code: 0, stdout: 'GET https://d.gov/api/health -> 200\n{"ok": true}', stderr: '', timed_out: false });
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    expect(await screen.findByText('HTTP 200')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy as curl' }));
+    expect(writeText).toHaveBeenLastCalledWith(`curl -X GET 'https://d.gov/api/health' -H "Cookie: $SOCRATA_COOKIE" -H "X-CSRF-Token: $SOCRATA_CSRF"`);
+    await userEvent.click(screen.getByRole('button', { name: 'Copy output' }));
+    expect(writeText).toHaveBeenLastCalledWith('GET https://d.gov/api/health -> 200\n{"ok": true}');
+  });
+
+  it('labels a dry run as a preview', async () => {
+    only(endpoint('endpoint:del', { risk: 'destructive', destructive: true, params: [] }));
+    mocked.runScript.mockResolvedValue({ exit_code: 0, stdout: 'DRY RUN: DELETE https://d.gov/api/views/x', stderr: '', timed_out: false });
+    setup();
+    await userEvent.type(await screen.findByLabelText('Context domain'), 'd.gov');
+    await userEvent.click(await screen.findByText('Delete Asset'));
+    await screen.findByText(/DOC for/);
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    expect(await screen.findByText('Preview', { selector: 'forge-badge' })).toBeInTheDocument();
+  });
+
   it('shows a run error', async () => {
     mocked.runScript.mockRejectedValue(new Error('boom'));
     setup();
