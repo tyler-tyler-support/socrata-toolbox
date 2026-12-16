@@ -3,7 +3,7 @@ import { Badge } from '@popup/components/ui/Badge';
 import { Button } from '@popup/components/ui/Button';
 import { TextField } from '@popup/components/ui/TextField';
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { selectFilteredScripts, selectFilteredWorkflows, selectScript, setActiveStep, setFilter } from '../store/portalSlice';
+import { selectFilteredScripts, selectFilteredWorkflows, selectScript, setActiveStep, setFilter, setRiskFilter, type RiskFilter } from '../store/portalSlice';
 import type { ScriptSummary } from '../types';
 import { TreeNode } from './TreeNode';
 
@@ -29,6 +29,7 @@ export function ScriptList() {
   const items = useAppSelector(selectFilteredScripts);
   const workflows = useAppSelector(selectFilteredWorkflows);
   const filter = useAppSelector((s) => s.portal.filter);
+  const riskFilter = useAppSelector((s) => s.portal.riskFilter);
   const selectedId = useAppSelector((s) => s.portal.selectedId);
   const byId = useAppSelector((s) => s.portal.items);
   const [toggled, setToggled] = useState<Set<string>>(new Set());
@@ -65,7 +66,14 @@ export function ScriptList() {
 
   return (
     <div className="flex flex-col gap-2">
-      <TextField aria-label="Filter scripts" placeholder="Filter scripts…" value={filter} onChange={(e) => dispatch(setFilter(e.target.value))} />
+      <TextField aria-label="Filter scripts" placeholder="Filter by name, URL, method, category…" value={filter} onChange={(e) => dispatch(setFilter(e.target.value))} />
+      <div className="flex gap-0 text-xs" role="group" aria-label="Risk filter">
+        {([['all', 'All'], ['read', 'Read'], ['write', 'Writes'], ['destructive', 'Destructive']] as [RiskFilter, string][]).map(([value, label]) => (
+          <Button key={value} size="sm" className="px-1" variant={riskFilter === value ? 'secondary' : 'ghost'} aria-pressed={riskFilter === value} onClick={() => dispatch(setRiskFilter(value))}>
+            {label}
+          </Button>
+        ))}
+      </div>
       {[
         { key: 'sec:troubleshoot', label: 'Troubleshoot', list: workflows.filter((w) => w.kind === 'troubleshoot') },
         { key: 'sec:workflows', label: 'Workflows', list: workflows.filter((w) => w.kind !== 'troubleshoot') },

@@ -939,3 +939,9 @@ python3 scripts/requests/troubleshooting/api-troubleshooter.py --endpoint "Revis
 ```
 
 GET runs immediately. POST/PUT/PATCH/DELETE are a dry run unless `--execute` (portal: confirm dialog).
+
+### Portal catalog metadata
+
+- `scripts/catalog-meta.json`: per-script `title`, `status` (`legacy` / `helper` / `hidden`), `replaced_by`; `_docs` maps reference docs to `Category/Subcategory` prefixes.
+- Risk tiers: `read` / `write` / `destructive`. Writes and destructive need Preview (`--dry-run`) or an explicit confirm; scripts that only prompt on stdin cannot run non-dry from the portal.
+- Troubleshoot workflows (`kind: "troubleshoot"` in `scripts/workflows/workflows.json`) chain endpoint steps; set domain and 4x4 once in the header bar.

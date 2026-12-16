@@ -6,7 +6,7 @@ _RM = _DM + "revision-and-metadata/"
 
 # (id prefix, category, subcategory); the longest matching prefix wins.
 RULES = [
-    ("requests/configurations/", "Admin", "Configurations"),
+    ("requests/configurations/", "Admin", "Configuration"),
     (_DM + "dataset-lister/", "Datasets", "Listing & export"),
     (_DM + "dataset-exporter/", "Datasets", "Listing & export"),
     (_DM + "paged-csv-export/", "Datasets", "Listing & export"),

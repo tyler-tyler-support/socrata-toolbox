@@ -1,4 +1,22 @@
 {
+  "_docs": {
+    "Gateway Plugin and Schedule API Reference.md": [
+      "Publishing/Schedules & DataSync"
+    ],
+    "Domain Management API Endpoint Reference.md": [
+      "Admin/",
+      "Users & Roles/"
+    ],
+    "Update Domain Approval Policies via API.md": [
+      "Admin/Configuration"
+    ],
+    "CONFIGURATION_TOOLS_DOCS.html": [
+      "Admin/Configuration"
+    ],
+    "QUICK_REFERENCE.md": [
+      "Other/Utilities"
+    ]
+  },
   "requests/user-management/remove-roles/remove-user-role-cookie-auth.py": {
     "status": "legacy",
     "replaced_by": "requests/user-management/remove-roles/remove-user-role.py"

@@ -13,7 +13,10 @@ export interface ContextState {
   fourByFour: string;
 }
 
+export type RiskFilter = 'all' | 'read' | 'write' | 'destructive';
+
 interface PortalState {
+  riskFilter: RiskFilter;
   activeStep: { workflowId: string; index: number } | null;
   context: ContextState;
   items: ScriptSummary[];
@@ -27,6 +30,7 @@ interface PortalState {
 }
 
 const initialState: PortalState = {
+  riskFilter: 'all',
   activeStep: null,
   context: { domain: '', fourByFour: '' },
   items: [],
@@ -59,6 +63,9 @@ const slice = createSlice({
     },
     setActiveStep(state, action: PayloadAction<PortalState['activeStep']>) {
       state.activeStep = action.payload;
+    },
+    setRiskFilter(state, action: PayloadAction<RiskFilter>) {
+      state.riskFilter = action.payload;
     },
     setContext(state, action: PayloadAction<Partial<ContextState>>) {
       state.context = { ...state.context, ...action.payload };
@@ -99,15 +106,19 @@ const slice = createSlice({
   },
 });
 
-export const { setFilter, setContext, setActiveStep } = slice.actions;
+export const { setFilter, setContext, setActiveStep, setRiskFilter } = slice.actions;
 export default slice.reducer;
 
 type Root = { portal: PortalState };
 export const selectFilteredScripts = createSelector(
-  [(state: Root) => state.portal.items, (state: Root) => state.portal.filter],
-  (items, filter) => {
+  [(state: Root) => state.portal.items, (state: Root) => state.portal.filter, (state: Root) => state.portal.riskFilter],
+  (items, filter, risk) => {
     const q = filter.toLowerCase();
-    return items.filter((i) => `${i.id} ${i.summary}`.toLowerCase().includes(q));
+    return items.filter(
+      (i) =>
+        (risk === 'all' || i.risk === risk) &&
+        [i.id, i.title, i.summary, i.category, i.subcategory, i.method, i.url].join(' ').toLowerCase().includes(q),
+    );
   },
 );
 

@@ -31,6 +31,14 @@ def test_troubleshoot_workflows_exist_and_use_endpoints():
 def test_catalog_meta_ids_exist():
     meta = json.loads((SCRIPTS / "catalog-meta.json").read_text())
     ids = {i["id"] for i in build_catalog(SCRIPTS, include_hidden=True)}
-    assert set(meta) <= ids
-    for m in meta.values():
+    entries = {k: v for k, v in meta.items() if not k.startswith("_")}
+    assert set(entries) <= ids
+    for m in entries.values():
         assert not m.get("replaced_by") or m["replaced_by"] in ids
+
+
+def test_linked_docs_exist_in_reference_dir():
+    meta = json.loads((SCRIPTS / "catalog-meta.json").read_text())
+    ref = SCRIPTS.parent / "docs" / "reference"
+    for name in meta["_docs"]:
+        assert (ref / name).is_file(), name
