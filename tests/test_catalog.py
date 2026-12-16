@@ -157,3 +157,15 @@ def test_hidden_omitted_from_list_but_resolvable(scripts_dir):
 
     assert "requests/troubleshooting/api-troubleshooter.py" not in _items(scripts_dir)
     assert script_detail(scripts_dir, "requests/troubleshooting/api-troubleshooter.py") is not None
+
+
+def test_endpoint_params_exclude_domain_and_keep_order(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["endpoint:delete-asset"]["params"] == ["4x4"]
+    assert it["endpoint:health-check"]["params"] == []
+
+
+def test_script_flags_from_add_argument(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["requests/user-management/remove-roles/remove-users.py"]["flags"] == ["--dry-run", "--execute"]
+    assert it["requests/configurations/get-configs.py"]["flags"] == []

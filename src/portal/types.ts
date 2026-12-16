@@ -13,6 +13,8 @@ export interface ScriptSummary {
   no_confirm_flag: boolean;
   interactive: boolean;
   has_cli: boolean;
+  params?: string[];
+  flags?: string[];
   title?: string;
   status?: 'active' | 'legacy' | 'helper';
   replaced_by?: string;

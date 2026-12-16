@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert } from '@popup/components/ui/Alert';
 import { Tabs } from '@popup/components/ui/Tabs';
+import { ContextBar } from './components/ContextBar';
 import { DocsList } from './components/DocsList';
 import { ScriptDetail } from './components/ScriptDetail';
 import { ScriptList } from './components/ScriptList';
@@ -29,6 +30,7 @@ export default function App() {
         <h1 className="text-lg font-semibold">Socrata Toolbox</h1>
         <span className="text-xs text-muted-foreground">local only · 127.0.0.1</span>
         <div className="ml-auto flex items-center gap-4">
+          <ContextBar />
           <SessionPanel />
           <Tabs value={tab} onValueChange={setTab} items={TABS} />
         </div>

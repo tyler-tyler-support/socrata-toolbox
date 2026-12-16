@@ -30,6 +30,22 @@ def risk_of(name: str) -> str:
     return "read"
 
 
+def _flags(source: str) -> list[str]:
+    seen: list[str] = []
+    for flag in re.findall(r"add_argument\(\s*['\"](--[\w-]+)", source):
+        if flag not in seen:
+            seen.append(flag)
+    return seen
+
+
+def _params(url: str) -> list[str]:
+    seen: list[str] = []
+    for p in re.findall(r"\{(\w+)\}", url):
+        if p != "domain" and p not in seen:
+            seen.append(p)
+    return seen
+
+
 def _capabilities(source: str) -> dict:
     no_confirm = "--no-confirm" in source
     return {
@@ -140,6 +156,8 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
             "language": "endpoint",
             "risk": e.get("risk", "read" if e["method"] == "GET" else "write"),
             "destructive": e.get("risk", "write" if e["method"] != "GET" else "read") == "destructive",
+            "params": _params(e["url"]),
+            "flags": [],
             "supports_dry_run": True,
             "no_confirm_flag": False,
             "interactive": False,
@@ -150,7 +168,7 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
 
 
 def _endpoint_doc(e: dict) -> str:
-    params = sorted({p for p in re.findall(r"\{(\w+)\}", e["url"]) if p != "domain"})
+    params = _params(e["url"])
     hints = " ".join(f"--param {p}=<value>" for p in params)
     return (
         f"{e['method']} {e['url']}\n\n{e.get('description', '')}\n\n"
@@ -180,6 +198,8 @@ def _scan(scripts_dir: Path) -> list[dict]:
                 "language": "python",
                 "risk": risk,
                 "destructive": risk == "destructive",
+                "params": [],
+                "flags": _flags(source),
                 **_capabilities(source),
             }
         )
