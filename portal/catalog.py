@@ -111,8 +111,11 @@ def build_catalog(scripts_dir: Path, include_hidden: bool = False) -> list[dict]
         for st in wf.get("steps", []):
             membership.setdefault(st["script"], []).append(wf["id"])
     meta = _meta(scripts_dir)
+    doc_rules = meta.pop("_docs", {})
     items = _scan(scripts_dir)
     for item in items:
+        key = f"{item['category']}/{item['subcategory']}"
+        item["docs"] = [d for d, prefixes in doc_rules.items() if any(key.startswith(p) for p in prefixes)]
         m = meta.get(item["id"], {})
         item["title"] = m.get("title") or item.get("title") or _humanize(item["name"])
         item["status"] = m.get("status", "active")
@@ -154,6 +157,8 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
             "subcategory": e.get("subcategory", "API endpoints"),
             "name": e["name"],
             "title": e["name"],
+            "method": e["method"],
+            "url": e["url"],
             "area": "requests/troubleshooting",
             "summary": e.get("description", ""),
             "language": "endpoint",
@@ -216,5 +221,6 @@ def script_detail(scripts_dir: Path, script_id: str) -> dict | None:
         if item["id"] == script_id:
             ep = endpoint_by_id(scripts_dir, script_id)
             doc = _endpoint_doc(ep) if ep else _docstring(Path(scripts_dir) / script_id)
-            return {**item, "doc": doc}
+            readme = Path(scripts_dir) / item["area"] / "README.md" if item["language"] == "python" else None
+            return {**item, "doc": doc, "readme": readme.read_text(errors="replace")[:4000] if readme and readme.is_file() else ""}
     return None

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert } from '@popup/components/ui/Alert';
 import { Button } from '@popup/components/ui/Button';
 import { Card } from '@popup/components/ui/Card';
+import { Disclosure } from '@popup/components/ui/Disclosure';
 import { Dialog } from '@popup/components/ui/Dialog';
 import { Tabs } from '@popup/components/ui/Tabs';
 import { ResultView } from './ResultView';
@@ -31,6 +32,7 @@ export function ScriptDetail() {
   const [params, setParams] = useState<Record<string, string>>({});
   const [mode, setMode] = useState('execute');
   const [confirming, setConfirming] = useState(false);
+  const [readmeOpen, setReadmeOpen] = useState(false);
 
   const risky = !!detail && detail.risk !== 'read';
   const previewable = !!detail && detail.supports_dry_run;
@@ -98,6 +100,19 @@ export function ScriptDetail() {
         </Alert>
       )}
       <pre className="my-3 whitespace-pre-wrap text-xs text-muted-foreground">{detail.doc || '(no docstring)'}</pre>
+      {(detail.docs?.length ?? 0) > 0 && (
+        <p className="text-xs mb-2">
+          Reference:{' '}
+          {detail.docs!.map((d) => (
+            <a key={d} className="text-primary underline mr-2" href={`/docs/${encodeURIComponent(d)}`} target="_blank" rel="noreferrer">{d}</a>
+          ))}
+        </p>
+      )}
+      {detail.readme && (
+        <Disclosure open={readmeOpen} onToggle={() => setReadmeOpen(!readmeOpen)} header={<span className="text-xs font-semibold">Folder README</span>}>
+          <pre className="whitespace-pre-wrap text-xs text-muted-foreground">{detail.readme}</pre>
+        </Disclosure>
+      )}
       {(detail.auth?.length ?? 0) > 0 && !detail.auth!.some((k) => session[k as keyof typeof session]) && (
         <Alert variant="warning">Needs credentials ({detail.auth!.join(' or ')}): set them in the Credentials menu.</Alert>
       )}

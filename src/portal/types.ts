@@ -13,6 +13,9 @@ export interface ScriptSummary {
   no_confirm_flag: boolean;
   interactive: boolean;
   has_cli: boolean;
+  method?: string;
+  url?: string;
+  docs?: string[];
   params?: string[];
   auth?: string[];
   flags?: string[];
@@ -23,6 +26,7 @@ export interface ScriptSummary {
 
 export interface ScriptDetail extends ScriptSummary {
   doc: string;
+  readme?: string;
 }
 
 export interface RunResult {

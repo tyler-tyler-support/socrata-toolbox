@@ -339,6 +339,41 @@ describe('portal App', () => {
     await waitFor(() => expect(screen.queryByText(/step \d of 2/)).not.toBeInTheDocument());
   });
 
+  it('searches endpoint URL and method, and filters by risk chips', async () => {
+    mocked.listScripts.mockResolvedValue([
+      script('endpoint:a', { title: 'Alpha', name: 'Alpha', method: 'GET', url: 'https://{domain}/api/views/{4x4}' }),
+      script('endpoint:b', { title: 'Bravo', name: 'Bravo', method: 'DELETE', url: 'https://{domain}/api/roles', risk: 'destructive', destructive: true }),
+      script('endpoint:c', { title: 'Charlie', name: 'Charlie', method: 'POST', url: 'https://{domain}/api/x', risk: 'write' }),
+    ]);
+    setup();
+    await screen.findByText('Alpha');
+    await userEvent.type(screen.getByLabelText('Filter scripts'), 'api/roles');
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+    expect(screen.getByText('Bravo')).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Filter scripts'));
+    await userEvent.type(screen.getByLabelText('Filter scripts'), 'post');
+    expect(screen.getByText('Charlie')).toBeInTheDocument();
+    expect(screen.queryByText('Bravo')).not.toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Filter scripts'));
+    await userEvent.click(screen.getByRole('button', { name: 'Destructive' }));
+    expect(screen.getByText('Bravo')).toBeInTheDocument();
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
+  });
+
+  it('shows linked reference docs and the folder README on the detail view', async () => {
+    only(script('requests/p/get_x.py', { docs: ['Gateway Plugin and Schedule API Reference.md'] }));
+    mocked.getScript.mockResolvedValue({ ...script('requests/p/get_x.py', { docs: ['Gateway Plugin and Schedule API Reference.md'] }), doc: 'DOC x', readme: '# Folder notes' });
+    setup();
+    await userEvent.click(await screen.findByText('get_x.py'));
+    const link = await screen.findByRole('link', { name: 'Gateway Plugin and Schedule API Reference.md' });
+    expect(link).toHaveAttribute('href', '/docs/Gateway%20Plugin%20and%20Schedule%20API%20Reference.md');
+    expect(screen.queryByText('# Folder notes')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Folder README'));
+    expect(await screen.findByText('# Folder notes')).toBeInTheDocument();
+  });
+
   it('shows a run error', async () => {
     mocked.runScript.mockRejectedValue(new Error('boom'));
     setup();

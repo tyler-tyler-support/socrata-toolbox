@@ -179,3 +179,22 @@ def test_auth_env_vars_detected(scripts_dir):
     assert it["requests/configurations/needs_key.py"]["auth"] == ["API_KEY", "API_SECRET"]
     assert it["requests/configurations/get-configs.py"]["auth"] == []
     assert it["endpoint:health-check"]["auth"] == ["SOCRATA_COOKIE"]
+
+
+def test_endpoint_exposes_method_and_url_for_search(scripts_dir):
+    e = _items(scripts_dir)["endpoint:delete-asset"]
+    assert e["method"] == "DELETE" and e["url"] == "https://{domain}/api/views/{4x4}"
+
+
+def test_docs_linked_by_category_prefix(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["endpoint:delete-asset"]["docs"] == ["guide.md"]
+    assert it["endpoint:health-check"]["docs"] == []
+
+
+def test_detail_includes_folder_readme(scripts_dir):
+    from portal.catalog import script_detail
+
+    d = script_detail(scripts_dir, "requests/configurations/get-configs.py")
+    assert d["readme"].startswith("# Config scripts")
+    assert script_detail(scripts_dir, "endpoint:health-check")["readme"] == ""
