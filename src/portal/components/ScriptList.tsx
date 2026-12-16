@@ -67,9 +67,9 @@ export function ScriptList() {
   return (
     <div className="flex flex-col gap-2">
       <TextField aria-label="Filter scripts" placeholder="Filter by name, URL, method, category…" value={filter} onChange={(e) => dispatch(setFilter(e.target.value))} />
-      <div className="flex gap-1 flex-wrap" role="group" aria-label="Risk filter">
+      <div className="flex gap-0 text-xs" role="group" aria-label="Risk filter">
         {([['all', 'All'], ['read', 'Read'], ['write', 'Writes'], ['destructive', 'Destructive']] as [RiskFilter, string][]).map(([value, label]) => (
-          <Button key={value} size="sm" variant={riskFilter === value ? 'secondary' : 'ghost'} aria-pressed={riskFilter === value} onClick={() => dispatch(setRiskFilter(value))}>
+          <Button key={value} size="sm" className="px-1" variant={riskFilter === value ? 'secondary' : 'ghost'} aria-pressed={riskFilter === value} onClick={() => dispatch(setRiskFilter(value))}>
             {label}
           </Button>
         ))}

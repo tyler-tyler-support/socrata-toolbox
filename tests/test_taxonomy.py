@@ -12,7 +12,7 @@ def test_category_order_matches_nacho():
 @pytest.mark.parametrize(
     "script_id,expected",
     [
-        ("requests/configurations/get-configurations-cookie-auth.py", ("Admin", "Configurations")),
+        ("requests/configurations/get-configurations-cookie-auth.py", ("Admin", "Configuration")),
         ("requests/data-management/dataset-lister/dataset-lister.py", ("Datasets", "Listing & export")),
         ("requests/data-management/paged-csv-export/paged-export.py", ("Datasets", "Listing & export")),
         ("requests/data-management/publish-datasets/get_schema.py", ("Publishing", "Revisions & working copies")),
