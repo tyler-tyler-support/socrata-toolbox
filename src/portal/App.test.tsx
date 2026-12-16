@@ -20,9 +20,19 @@ const script = (id: string, extra = {}) => ({
   summary: `summary of ${id}`,
   language: 'python',
   destructive: false,
+  risk: 'read' as 'read' | 'write' | 'destructive',
+  supports_dry_run: true,
+  no_confirm_flag: false,
+  interactive: false,
+  has_cli: true,
   ...extra,
 });
 const none = { SOCRATA_COOKIE: false, SOCRATA_CSRF: false, API_KEY: false, API_SECRET: false };
+
+const only = (item: ReturnType<typeof script>) => {
+  mocked.listScripts.mockResolvedValue([item]);
+  mocked.getScript.mockResolvedValue({ ...item, doc: `DOC for ${item.id}` });
+};
 
 function setup() {
   const store = configureStore({ reducer: { portal, session } });
@@ -37,7 +47,7 @@ beforeEach(() => {
   jest.resetAllMocks();
   mocked.listScripts.mockResolvedValue([
     script('requests/configs/get-configs.py', { workflows: ['wf1'] }),
-    script('requests/roles/remove-users.py', { destructive: true, category: 'Cat B', subcategory: 'Sub B', workflows: ['wf1'] }),
+    script('requests/roles/remove-users.py', { destructive: true, risk: 'destructive', category: 'Cat B', subcategory: 'Sub B', workflows: ['wf1'] }),
   ]);
   mocked.listWorkflows.mockResolvedValue([
     {
@@ -51,7 +61,7 @@ beforeEach(() => {
       ],
     },
   ]);
-  mocked.getScript.mockImplementation(async (id) => ({ ...script(id, { destructive: id.includes('remove') }), doc: `DOC for ${id}` }));
+  mocked.getScript.mockImplementation(async (id) => ({ ...script(id, id.includes('remove') ? { destructive: true, risk: 'destructive' } : {}), doc: `DOC for ${id}` }));
   mocked.getSession.mockResolvedValue(none);
   mocked.listDocs.mockResolvedValue([{ name: 'guide.md' }]);
   mocked.runScript.mockResolvedValue({ exit_code: 0, stdout: 'hello out', stderr: '', timed_out: false });
@@ -167,6 +177,38 @@ describe('portal App', () => {
     await screen.findByText(/DOC for/);
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));
     await waitFor(() => expect(mocked.runScript).toHaveBeenCalledWith('requests/roles/remove-users.py', ['--dry-run'], false));
+  });
+
+  it('badges writes separately from destructive and requires confirmation for them', async () => {
+    only(script('requests/p/publish_it.py', { risk: 'write', supports_dry_run: false }));
+    setup();
+    expect(await screen.findByText('writes')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('publish_it.py'));
+    await screen.findByText(/DOC for/);
+    expect(screen.getByLabelText('Arguments')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }));
+    expect(mocked.runScript).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Run anyway' }));
+    await waitFor(() => expect(mocked.runScript).toHaveBeenCalledWith('requests/p/publish_it.py', [], true));
+  });
+
+  it('blocks non-dry runs of scripts that need a terminal', async () => {
+    only(script('requests/p/remove_x.py', { destructive: true, risk: 'destructive', interactive: true }));
+    setup();
+    await userEvent.click(await screen.findByText('remove_x.py'));
+    expect(await screen.findByText(/needs a terminal/)).toBeInTheDocument();
+    const args = screen.getByLabelText('Arguments');
+    await userEvent.clear(args);
+    expect(screen.getByRole('button', { name: 'Run' })).toBeDisabled();
+    await userEvent.type(args, '--dry-run');
+    expect(screen.getByRole('button', { name: 'Run' })).toBeEnabled();
+  });
+
+  it('explains scripts configured in source instead of by arguments', async () => {
+    only(script('requests/p/baked.py', { has_cli: false }));
+    setup();
+    await userEvent.click(await screen.findByText('baked.py'));
+    expect(await screen.findByText(/no command-line arguments/i)).toBeInTheDocument();
   });
 
   it('shows a run error', async () => {

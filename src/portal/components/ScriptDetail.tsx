@@ -17,9 +17,9 @@ export function ScriptDetail() {
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    setArgs(detail?.destructive ? '--dry-run ' : '');
+    setArgs(detail && detail.risk !== 'read' && detail.supports_dry_run ? '--dry-run ' : '');
     setConfirming(false);
-  }, [detail?.id, detail?.destructive]);
+  }, [detail?.id, detail?.risk, detail?.supports_dry_run]);
 
   if (!detail) return <p className="text-sm text-muted-foreground">Select a script.</p>;
 
@@ -27,8 +27,10 @@ export function ScriptDetail() {
     setConfirming(false);
     dispatch(runSelected({ args: parseArgs(args), confirm }));
   };
+  const isDry = parseArgs(args).includes('--dry-run');
+  const blocked = detail.interactive && !isDry;
   const onRun = () => {
-    if (detail.destructive && !parseArgs(args).includes('--dry-run')) setConfirming(true);
+    if (detail.risk !== 'read' && !isDry) setConfirming(true);
     else execute(false);
   };
 
@@ -36,6 +38,12 @@ export function ScriptDetail() {
     <Card padding="sm">
       <h2 className="text-sm font-semibold break-all">{detail.id}</h2>
       <pre className="my-3 whitespace-pre-wrap text-xs text-muted-foreground">{detail.doc || '(no docstring)'}</pre>
+      {detail.interactive && (
+        <Alert variant="warning">This script prompts on stdin and needs a terminal. Only <code>--dry-run</code> works here.</Alert>
+      )}
+      {!detail.has_cli && (
+        <p className="text-xs text-muted-foreground">Takes no command-line arguments: edit the constants at the top of the file.</p>
+      )}
       <span className="text-xs font-medium text-muted-foreground">Arguments</span>
       <TextField
         hostClassName="w-full"
@@ -45,16 +53,16 @@ export function ScriptDetail() {
         onChange={(e) => setArgs(e.target.value)}
       />
       <div className="mt-2">
-        <Button size="sm" disabled={run.status === 'running'} onClick={onRun}>Run</Button>
+        <Button size="sm" disabled={run.status === 'running' || blocked} onClick={onRun}>Run</Button>
       </div>
       {confirming && (
-        <Dialog open label="Run destructive script?" onClose={() => setConfirming(false)}>
+        <Dialog open label={detail.risk === 'destructive' ? 'Run destructive script?' : 'Run script that writes?'} onClose={() => setConfirming(false)}>
           <p className="text-sm mb-4">
-            <strong>{detail.name}</strong> makes changes on the domain and is running without <code>--dry-run</code>.
+            <strong>{detail.name}</strong> makes changes on the domain and is {detail.supports_dry_run ? <>running without <code>--dry-run</code></> : 'not previewable'}.
           </p>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setConfirming(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={() => execute(true)}>Run anyway</Button>
+            <Button variant={detail.risk === 'destructive' ? 'destructive' : 'default'} onClick={() => execute(true)}>Run anyway</Button>
           </div>
         </Dialog>
       )}

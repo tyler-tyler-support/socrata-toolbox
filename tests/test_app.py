@@ -213,3 +213,28 @@ def test_destructive_endpoint_needs_dry_run_or_confirm_and_adds_execute(client):
 
 def test_unknown_endpoint_404(client):
     assert client.post("/api/run", json={"id": "endpoint:nope", "args": []}).status_code == 404
+
+
+def test_write_script_requires_confirm(client):
+    sid = "requests/data-management/publish-datasets/publish_it.py"
+    assert client.post("/api/run", json={"id": sid, "args": []}).status_code == 400
+    assert client.post("/api/run", json={"id": sid, "args": [], "confirm": True}).get_json()["stdout"].startswith("published")
+
+
+def test_write_endpoint_requires_confirm(client):
+    body = {"id": "endpoint:create-draft", "args": ["--domain", "d", "--param", "4x4=abcd-1234"]}
+    assert client.post("/api/run", json=body).status_code == 400
+    assert "--execute" in client.post("/api/run", json={**body, "confirm": True}).get_json()["stdout"]
+
+
+def test_confirmed_run_passes_no_confirm_when_supported(client):
+    sid = "requests/data-management/publish-datasets/confirmable_remove.py"
+    assert client.post("/api/run", json={"id": sid, "args": [], "confirm": True}).get_json()["stdout"].startswith("noconfirm")
+    j = client.post("/api/run", json={"id": sid, "args": ["--dry-run"]}).get_json()
+    assert j["stdout"].startswith("would-prompt")
+
+
+def test_interactive_script_blocked_unless_dry_run(client):
+    sid = "requests/data-management/publish-datasets/interactive_remove.py"
+    r = client.post("/api/run", json={"id": sid, "args": [], "confirm": True})
+    assert r.status_code == 400 and "terminal" in r.get_json()["error"]
