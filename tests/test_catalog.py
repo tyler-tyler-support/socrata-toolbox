@@ -104,3 +104,34 @@ def test_endpoint_detail_documents_request(scripts_dir):
     doc = script_detail(scripts_dir, "endpoint:delete-asset")["doc"]
     assert "DELETE https://{domain}/api/views/{4x4}" in doc
     assert "--param 4x4=" in doc
+
+
+def _items(scripts_dir):
+    return {i["id"]: i for i in build_catalog(scripts_dir)}
+
+
+def test_risk_tiers_for_scripts(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["requests/configurations/get-configs.py"]["risk"] == "read"
+    assert it["requests/data-management/publish-datasets/publish_it.py"]["risk"] == "write"
+    assert it["requests/user-management/remove-roles/remove-users.py"]["risk"] == "destructive"
+    assert it["requests/user-management/remove-roles/remove-users.py"]["destructive"] is True
+    assert it["requests/data-management/publish-datasets/publish_it.py"]["destructive"] is False
+
+
+def test_endpoint_risk_comes_from_data_file(scripts_dir):
+    it = _items(scripts_dir)
+    assert it["endpoint:health-check"]["risk"] == "read"
+    assert it["endpoint:create-draft"]["risk"] == "write"
+    assert it["endpoint:delete-asset"]["risk"] == "destructive"
+
+
+def test_script_capability_flags(scripts_dir):
+    it = _items(scripts_dir)
+    ok = it["requests/data-management/publish-datasets/confirmable_remove.py"]
+    assert ok["supports_dry_run"] and ok["no_confirm_flag"] and not ok["interactive"]
+    bad = it["requests/data-management/publish-datasets/interactive_remove.py"]
+    assert bad["interactive"] and not bad["no_confirm_flag"]
+    assert it["requests/data-management/publish-datasets/baked.py"]["has_cli"] is False
+    assert it["requests/data-management/publish-datasets/publish_it.py"]["has_cli"] is True
+    assert it["endpoint:health-check"]["supports_dry_run"] and it["endpoint:health-check"]["has_cli"]

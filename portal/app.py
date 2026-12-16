@@ -55,14 +55,20 @@ def create_app(scripts_dir=None, docs_dir=None, run_timeout=300, dist_dir=None):
         args = body.get("args", [])
         if not isinstance(args, list) or not all(isinstance(a, str) for a in args):
             return jsonify(error="args must be a list of strings"), 400
-        if detail["destructive"] and "--dry-run" not in args and body.get("confirm") is not True:
-            return jsonify(error="destructive script: pass --dry-run or confirm=true"), 400
+        dry = "--dry-run" in args
+        confirmed = body.get("confirm") is True
+        if detail["risk"] != "read" and not dry and not confirmed:
+            return jsonify(error=f"{detail['risk']} script: pass --dry-run or confirm=true"), 400
+        if detail["interactive"] and not dry:
+            return jsonify(error="script prompts on stdin and needs a terminal; run it manually or use --dry-run"), 400
+        if confirmed and detail["no_confirm_flag"] and not dry and "--no-confirm" not in args:
+            args = [*args, "--no-confirm"]
         script_path = scripts_dir / detail["id"]
         endpoint = endpoint_by_id(scripts_dir, detail["id"])
         if endpoint:
             script_path = scripts_dir / RUNNER_REL
             args = ["--endpoint", endpoint["name"], *args]
-            if detail["destructive"] and "--dry-run" not in args:
+            if detail["risk"] != "read" and not dry:
                 args.append("--execute")
         result = run_script(script_path, args, dict(creds), run_timeout)
         return jsonify(result)

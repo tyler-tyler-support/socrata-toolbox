@@ -8,6 +8,8 @@ from .taxonomy import CATEGORY_ORDER, categorize
 
 DESTRUCTIVE_WORDS = ("remove", "delete", "destroy", "purge", "drop")
 SAFE_PREFIXES = ("verify", "example", "get", "list", "test")
+WRITE_WORDS = ("post", "update", "create", "publish", "upload", "import", "add", "set", "swap")
+RISK_OVERRIDES = {"socrata-api-runner.py": "write"}
 SKIP_DIRS = {"__pycache__", ".venv", "node_modules"}
 
 
@@ -16,6 +18,26 @@ def is_destructive(name: str) -> bool:
     if lowered.startswith(SAFE_PREFIXES):
         return False
     return any(w in lowered for w in DESTRUCTIVE_WORDS)
+
+
+def risk_of(name: str) -> str:
+    if is_destructive(name):
+        return "destructive"
+    lowered = name.lower()
+    tokens = set(re.split(r"[^a-z0-9]+", lowered.removesuffix(".py")))
+    if not lowered.startswith(SAFE_PREFIXES) and tokens & set(WRITE_WORDS):
+        return "write"
+    return "read"
+
+
+def _capabilities(source: str) -> dict:
+    no_confirm = "--no-confirm" in source
+    return {
+        "supports_dry_run": "--dry-run" in source,
+        "no_confirm_flag": no_confirm,
+        "interactive": "input(" in source and not no_confirm,
+        "has_cli": any(t in source for t in ("argparse", "sys.argv")),
+    }
 
 
 def _docstring(path: Path) -> str:
@@ -97,7 +119,12 @@ def _endpoint_items(scripts_dir: Path) -> list[dict]:
             "area": "requests/troubleshooting",
             "summary": e.get("description", ""),
             "language": "endpoint",
-            "destructive": e["method"] != "GET",
+            "risk": e.get("risk", "read" if e["method"] == "GET" else "write"),
+            "destructive": e.get("risk", "write" if e["method"] != "GET" else "read") == "destructive",
+            "supports_dry_run": True,
+            "no_confirm_flag": False,
+            "interactive": False,
+            "has_cli": True,
         }
         for e in _endpoints(scripts_dir)
     ]
@@ -119,7 +146,9 @@ def _scan(scripts_dir: Path) -> list[dict]:
         rel = path.relative_to(scripts_dir)
         if SKIP_DIRS & set(rel.parts) or path.name.startswith("_"):
             continue
+        source = path.read_text(errors="replace")
         doc = _docstring(path)
+        risk = RISK_OVERRIDES.get(rel.as_posix()) or risk_of(path.name)
         category, subcategory = categorize(rel.as_posix())
         items.append(
             {
@@ -130,7 +159,9 @@ def _scan(scripts_dir: Path) -> list[dict]:
                 "area": rel.parent.as_posix() if rel.parent.parts else "",
                 "summary": doc.strip().splitlines()[0] if doc.strip() else "",
                 "language": "python",
-                "destructive": is_destructive(path.name),
+                "risk": risk,
+                "destructive": risk == "destructive",
+                **_capabilities(source),
             }
         )
     return items

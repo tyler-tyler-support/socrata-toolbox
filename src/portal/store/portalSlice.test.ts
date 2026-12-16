@@ -6,7 +6,7 @@ jest.mock('../api');
 const mocked = api as jest.Mocked<typeof api>;
 
 const make = () => configureStore({ reducer: { portal: reducer } });
-const s = (id: string, extra = {}) => ({ id, name: id, area: 'a', category: 'c', subcategory: 's', workflows: [] as string[], summary: `sum ${id}`, language: 'python', destructive: false, ...extra });
+const s = (id: string, extra = {}) => ({ id, name: id, area: 'a', category: 'c', subcategory: 's', workflows: [] as string[], summary: `sum ${id}`, language: 'python', destructive: false, risk: 'read' as const, supports_dry_run: true, no_confirm_flag: false, interactive: false, has_cli: true, ...extra });
 
 describe('portalSlice', () => {
   beforeEach(() => jest.resetAllMocks());

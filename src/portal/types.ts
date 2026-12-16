@@ -8,6 +8,11 @@ export interface ScriptSummary {
   summary: string;
   language: string;
   destructive: boolean;
+  risk: 'read' | 'write' | 'destructive';
+  supports_dry_run: boolean;
+  no_confirm_flag: boolean;
+  interactive: boolean;
+  has_cli: boolean;
 }
 
 export interface ScriptDetail extends ScriptSummary {
